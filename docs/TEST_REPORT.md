@@ -1,3 +1,10 @@
+# Khôi phục phiên đăng nhập · 18/12/2026
+
+- Chrome với MongoDB tạm, qua Vite preview. Playwright đạt 12/12 trong 1,9 phút. Đã kiểm tra đăng nhập bằng mật khẩu và đối chiếu email sau tải lại, mất dấu phiên trong localStorage, đăng xuất, một lần API trả 503 và hai thẻ cùng tải trang.
+- Vitest đạt 31/31. API từ chối refresh token cũ sau khi xoay và vẫn chấp nhận access token còn hạn của cùng phiên.
+- ESLint, build Vite và biên dịch backend đạt. Proxy Vite ghi nhận ECONNRESET trên WebSocket trong lượt kiểm thử giao diện. Ca đồng bộ lại hai tài khoản đạt.
+- Chưa kiểm thử trên tên miền production.
+
 # Nghiệm thu nâng cấp UI và MongoDB · 17/12/2026
 
 Kết quả mới nhất ở phần này. Phần bên dưới lưu kết quả phiên bản trước khi tách thư mục.

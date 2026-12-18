@@ -114,24 +114,50 @@ export function createApp(env: Record<string, string | undefined>) {
   const invalidate = registerSockets(io, session);
   app.use(
     "/api/auth",
-    rateLimit({ windowMs: 60000, limit: env.NODE_ENV === "test" ? 1000 : 35 }),
+    rateLimit({
+      windowMs: 60000,
+      limit: env.NODE_ENV === "test" ? 1000 : 35,
+      skipSuccessfulRequests: true,
+      requestWasSuccessful: (req, res) =>
+        req.originalUrl === "/api/auth/refresh" && res.statusCode < 400,
+    }),
   );
   app.post("/api/auth/:mode", async (req, res) => {
     const mode = z
       .enum(["login", "register", "refresh", "logout"])
       .parse(req.params.mode);
-    let u;
+    const raw = token(),
+      maxAge = 30 * day;
+    const next = {
+      digest: digest(raw),
+      expires: new Date(Date.now() + maxAge),
+    };
+    let u, r;
     if (mode === "refresh" || mode === "logout") {
-      const current = await Refresh.findOneAndDelete({
+      const filter = {
         digest: digest(String(req.cookies.refresh)),
         expires: { $gt: new Date() },
-      });
+      };
       if (mode === "logout") {
+        await Refresh.deleteOne(filter);
         res.clearCookie("refresh", options).json({ ok: true });
         return;
       }
+      if (!req.cookies.refresh && req.body?.restore === true) {
+        res.json({ guest: true });
+        return;
+      }
+      const current = await Refresh.findOne(filter);
       check(current, 401, "Hãy đăng nhập lại");
       u = await User.findById(current.user);
+      check(u, 401);
+      // Atomic rotation keeps the session ID shared by access tokens in other tabs.
+      r = await Refresh.findOneAndUpdate(
+        filter,
+        { $set: next },
+        { returnDocument: "after" },
+      );
+      check(r, 401, "Hãy đăng nhập lại");
     } else {
       const { email, password } = credentials.parse(req.body);
       if (mode === "register")
@@ -150,13 +176,7 @@ export function createApp(env: Record<string, string | undefined>) {
       }
     }
     check(u, 401);
-    const raw = token(),
-      maxAge = 30 * day;
-    const r = await Refresh.create({
-      user: u._id,
-      digest: digest(raw),
-      expires: new Date(Date.now() + maxAge),
-    });
+    r ??= await Refresh.create({ user: u._id, ...next });
     res.cookie("refresh", raw, { ...options, maxAge }).json({
       token: jwt.sign({}, secret, {
         subject: u._id,

@@ -1,7 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { LogOut, Download } from "lucide-react";
-import { api, save, useSession, write, download } from "../../services/api";
+import {
+  api,
+  save,
+  useSession,
+  write,
+  download,
+  withSessionLock,
+} from "../../services/api";
 import { Button, Modal, Loading, ErrorState } from "../../components/ui";
 import { types } from "../../../../packages/shared-types/index";
 export function Account({
@@ -137,8 +144,10 @@ export function Account({
           <Button
             onClick={async () => {
               try {
-                await api("auth/logout", {});
-                leave();
+                await withSessionLock(async () => {
+                  await api("auth/logout", {});
+                  leave();
+                });
               } catch {
                 toast.error("Không thể đăng xuất");
               }

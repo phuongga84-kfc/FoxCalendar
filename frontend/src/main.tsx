@@ -23,7 +23,7 @@ function App() {
   const [group, set] = useState(!!invite),
     [mode, show] = useState(""),
     [theme, setTheme] = useState(localStorage.theme || "system"),
-    session = useSession((s) => s.session);
+    { session, restoring, unavailable } = useSession();
   useEffect(() => {
     document.documentElement.classList.toggle(
       "dark",
@@ -34,7 +34,11 @@ function App() {
     localStorage.theme = theme;
   }, [theme]);
   useEffect(() => {
-    if (localStorage.session) void refresh();
+    void refresh();
+    const online = () => {
+      if (useSession.getState().unavailable) void refresh();
+    };
+    window.addEventListener("online", online);
     const storage = (e: StorageEvent) => {
       if (e.key === "session" && !e.newValue) {
         show("");
@@ -42,7 +46,10 @@ function App() {
       }
     };
     window.addEventListener("storage", storage);
-    return () => window.removeEventListener("storage", storage);
+    return () => {
+      window.removeEventListener("storage", storage);
+      window.removeEventListener("online", online);
+    };
   }, []);
   const sync = useSync(session?.token);
   const Cloud =
@@ -51,7 +58,8 @@ function App() {
       : sync === "Mất kết nối"
         ? CloudOff
         : RefreshCw;
-  const login = () => show("login"),
+  const login = () =>
+      restoring || unavailable ? void refresh() : show("login"),
     close = () => show("");
   return (
     <MotionConfig reducedMotion="user">
@@ -136,6 +144,10 @@ function App() {
                   <Avatar name={session.user.name} />
                 </Button>
               </>
+            ) : restoring || unavailable ? (
+              <Button disabled={restoring} onClick={() => void refresh()}>
+                {restoring ? "Đang tải…" : "Thử lại"}
+              </Button>
             ) : (
               <Button variant="default" onClick={login}>
                 <LogIn />
@@ -152,7 +164,15 @@ function App() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28 }}
       >
-        {group ? (
+        {!session && unavailable && (
+          <p role="alert">
+            Chưa kết nối được máy chủ để khôi phục phiên. Hệ thống sẽ tự thử
+            lại.
+          </p>
+        )}
+        {restoring ? (
+          <Loading />
+        ) : group ? (
           session ? (
             <Suspense fallback={<Loading />}>
               <Groups invite={invite} />

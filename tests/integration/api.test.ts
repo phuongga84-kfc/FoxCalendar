@@ -102,6 +102,7 @@ it("reject outsider, injected ID and untrusted origin", async () => {
     .expect(403);
 });
 it("refresh rotation", async () => {
+  const before = users[7].token;
   const rotate = () =>
     r
       .post("/api/auth/refresh")
@@ -110,6 +111,10 @@ it("refresh rotation", async () => {
       .send({});
   users[7].token = (await rotate().expect(200)).body.token;
   await rotate().expect(401);
+  await r
+    .get("/api/groups")
+    .set("Authorization", "Bearer " + before)
+    .expect(200);
 });
 it("revoked and expired codes", async () => {
   const a = await action(0, "invite");

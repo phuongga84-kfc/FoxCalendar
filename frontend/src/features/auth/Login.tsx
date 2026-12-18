@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { api, save } from "../../services/api";
+import { api, save, withSessionLock } from "../../services/api";
 import { Button, Modal } from "../../components/ui";
 import { credentials } from "../../../../packages/shared-types/index";
 export function Login({ close }: { close: () => void }) {
@@ -18,7 +18,9 @@ export function Login({ close }: { close: () => void }) {
             );
           pending(true);
           try {
-            save(await api(reg ? "auth/register" : "auth/login", data));
+            await withSessionLock(async () =>
+              save(await api(reg ? "auth/register" : "auth/login", data)),
+            );
             close();
           } catch (err) {
             toast.error((err as Error).message);

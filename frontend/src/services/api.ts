@@ -8,26 +8,53 @@ export const client = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 15000 } },
 });
 export function save(session?: Session) {
+  clearTimeout(retryTimer);
+  retryDelay = 2000;
   if (session?.user.id !== useSession.getState().session?.user.id)
     client.clear();
-  useSession.setState({ session });
+  useSession.setState({ session, restoring: false, unavailable: false });
   if (session) localStorage.setItem("session", "1");
   else localStorage.removeItem("session");
 }
+class RequestError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
 let refreshing: Promise<void> | undefined;
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+let retryDelay = 2000;
+export function withSessionLock<T>(work: () => Promise<T>): Promise<T> {
+  return navigator.locks
+    ? navigator.locks.request("fox-session", work).then((v) => v)
+    : work();
+}
 export function refresh() {
+  if (refreshing) return refreshing;
+  clearTimeout(retryTimer);
   const renew = async () => {
+    const previous = useSession.getState().session;
     try {
-      if (localStorage.session) save(await api("auth/refresh", {}));
-    } catch {
-      save();
+      const result = await api("auth/refresh", { restore: !previous });
+      if (useSession.getState().session !== previous) return;
+      save(result.guest ? undefined : result);
+    } catch (error) {
+      if (useSession.getState().session !== previous) return;
+      if (error instanceof RequestError && error.status === 401) {
+        save();
+        return;
+      }
+      useSession.setState({ unavailable: true, restoring: false });
+      retryTimer = setTimeout(() => void refresh(), retryDelay);
+      retryDelay = Math.min(60000, retryDelay * 2);
     }
   };
-  return (refreshing ??= (
-    navigator.locks ? navigator.locks.request("fox-session", renew) : renew()
-  )
-    .then(() => {})
-    .finally(() => (refreshing = undefined)));
+  return (refreshing = withSessionLock(renew).finally(() => {
+    refreshing = undefined;
+  }));
 }
 export async function api(
   path: string,
@@ -37,6 +64,7 @@ export async function api(
   const current = useSession.getState().session;
   const res = await fetch(base + "/api/" + path, {
     credentials: "include",
+    keepalive: path === "auth/refresh",
     method: body ? "POST" : "GET",
     headers: {
       ...(body ? { "Content-Type": "application/json" } : {}),
@@ -45,13 +73,16 @@ export async function api(
     body: body ? JSON.stringify(body) : undefined,
   });
   if (res.status === 401 && retry && !path.startsWith("auth/") && current) {
-    await refresh();
+    if (useSession.getState().session?.token === current.token) await refresh();
     if (useSession.getState().session?.user.id === current.user.id)
       return api(path, body, false);
   }
   const data = await res.json().catch(() => null);
   if (!res.ok || !data)
-    throw Error(data?.error || "Không kết nối được máy chủ");
+    throw new RequestError(
+      data?.error || "Không kết nối được máy chủ",
+      res.status,
+    );
   return data;
 }
 // Merge the Socket.IO invalidation and REST completion for one mutation.

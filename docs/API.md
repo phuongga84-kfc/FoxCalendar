@@ -6,7 +6,8 @@ Tất cả POST cần Origin trùng ORIGIN và Content-Type application/json. Ng
 |---|---|---|
 | GET | /health | Kiểm tra tiến trình |
 | POST | /auth/register, /auth/login | email, password và name khi đăng ký. Trả token 15 phút, user và cookie refresh 30 ngày |
-| POST | /auth/refresh, /auth/logout | Gửi {} cùng cookie. Xoay hoặc thu hồi phiên |
+| POST | /auth/refresh | Gửi `{}` cùng cookie. Xoay refresh token một lần, giữ ID phiên cho các thẻ khác. Khi tải trang, gửi `{"restore":true}` để nhận `{"guest":true}` nếu không có cookie. Cookie sai hoặc hết hạn trả 401. |
+| POST | /auth/logout | Gửi `{}` cùng cookie để thu hồi phiên và xóa cookie. |
 | GET | /events?from=…&to=… | Các lần trong tối đa 366 ngày, gồm origin và version |
 | POST | /events | Schema event, gồm start, end, title, kind, color, location, notes, before, after, allDay, busy, privacy, repeat, weekdays, count hoặc until và reminder tùy chọn |
 | POST | /edit | id, version, start của lần gốc đang chọn, scope one/future/all. Bỏ data để xóa, gửi đủ event để thay thế |
