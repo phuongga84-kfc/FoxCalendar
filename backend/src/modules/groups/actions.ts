@@ -12,11 +12,7 @@ import {
   User,
   Event,
 } from "../../config/db.js";
-<<<<<<< HEAD
 import { check, changed, stored } from "../events/calendar.js";
-=======
-import { check, changed, item, stored } from "../events/calendar.js";
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 import { day } from "../../../../packages/availability-engine/index.js";
 import {
   group as groupInput,
@@ -35,11 +31,7 @@ export async function membership(user: string, group: string) {
 }
 export async function removeLinks(activity: string, user?: string) {
   for (const e of await Event.find({ activity, ...(user ? { user } : {}) })) {
-<<<<<<< HEAD
     await changed(e.user);
-=======
-    await changed(e.user, item(e));
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
     await e.deleteOne();
   }
 }
@@ -122,25 +114,9 @@ export async function action(user: string, group: string, body: any) {
     await Invite.deleteMany({ group });
     return;
   }
-<<<<<<< HEAD
   if (["role", "transfer", "remove"].includes(type)) {
     const target = await membership(id.parse(body.target), group);
     check(target.user !== user);
-=======
-  if (["role", "transfer", "remove", "nudge"].includes(type)) {
-    const target = await membership(id.parse(body.target), group);
-    check(target.user !== user);
-    if (type === "nudge") {
-      await notify(
-        target.user,
-        "nudge",
-        "Có thành viên nhắc bạn xác nhận lịch trong " +
-          (await Group.findById(group))!.name,
-        group,
-      );
-      return;
-    }
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
     check(
       owner || (manager && target.role === "member" && type === "remove"),
       403,
@@ -192,19 +168,11 @@ export async function action(user: string, group: string, body: any) {
       const first = a.chosen == null;
       a.chosen = choice.parse(body.chosen);
       for (const e of await Event.find({ activity })) {
-<<<<<<< HEAD
-=======
-        const old = item(e);
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
         e.start = options[a.chosen].start;
         e.end = options[a.chosen].end;
         e.version++;
         await e.save();
-<<<<<<< HEAD
         await changed(e.user);
-=======
-        await changed(e.user, old, item(e));
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
       }
       await broadcast(
         first ? "final" : "change",
@@ -224,11 +192,7 @@ export async function action(user: string, group: string, body: any) {
   if (response !== "yes") await removeLinks(activity, user);
   else if (!(await Event.exists({ user, activity }))) {
     const { start, end } = options[a.chosen];
-<<<<<<< HEAD
     await Event.create({
-=======
-    const e = await Event.create({
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
       user,
       activity,
       title: a.title,
@@ -246,10 +210,6 @@ export async function action(user: string, group: string, body: any) {
       privacy: "status",
       source: "group",
     });
-<<<<<<< HEAD
     await changed(user);
-=======
-    await changed(user, item(e));
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   }
 }

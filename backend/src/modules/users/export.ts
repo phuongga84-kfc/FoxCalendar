@@ -4,10 +4,6 @@ import {
   Event,
   Exception,
   Member,
-<<<<<<< HEAD
-=======
-  Confirmation,
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   Settings,
   Vote,
   Participant,
@@ -24,10 +20,6 @@ export function registerExport(app: Express) {
         event: { $in: events.map((e) => e._id) },
       }),
       groups: await Member.find({ user }),
-<<<<<<< HEAD
-=======
-      confirmations: await Confirmation.find({ user }),
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
       settings: await Settings.findOne({ user }, "-push"),
       votes: await Vote.find({ user }),
       responses: await Participant.find({ user }),

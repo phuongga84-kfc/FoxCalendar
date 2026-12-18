@@ -11,11 +11,6 @@ Tất cả POST cần Origin trùng ORIGIN và Content-Type application/json. Ng
 | GET | /events?from=…&to=… | Các lần trong tối đa 366 ngày, gồm origin và version |
 | POST | /events | Schema event, gồm start, end, title, kind, color, location, notes, before, after, allDay, busy, privacy, repeat, weekdays, count hoặc until và reminder tùy chọn |
 | POST | /edit | id, version, start của lần gốc đang chọn, scope one/future/all. Bỏ data để xóa, gửi đủ event để thay thế |
-<<<<<<< HEAD
-=======
-| POST | /confirm | date và days bằng 1 hoặc 7 |
-| GET | /confirmed?date=… | Ngày đã xác nhận trong 7 ngày kể từ date |
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 | GET, POST | /groups | Danh sách của tôi hoặc tạo bằng name, description, avatar |
 | POST | /join | code từ lời mời còn hạn |
 | POST | /action | group, type và tham số bên dưới |
@@ -27,7 +22,6 @@ Tất cả POST cần Origin trùng ORIGIN và Content-Type application/json. Ng
 | GET | /export | JSON cá nhân không chứa hash, token, push endpoint |
 | POST | /erase | password, phải chuyển hoặc xóa nhóm sở hữu trước |
 
-<<<<<<< HEAD
 Hành động nhóm gồm share (share), edit (name, avatar, description), invite (email tùy chọn), revoke, transfer/remove (target), role (target và role), leave, delete. Hoạt động gồm propose (title, options gồm start/end), vote (activity, choices là chỉ mục từ 0, [] để thu hồi), final (activity, chosen), cancel (activity), respond (activity, response yes/no/maybe).
 Socket.IO nhận auth.token lúc kết nối. Khi connect hoặc nhận sync không payload, tải lại các truy vấn hiện hành. Không gửi token qua query string.
 
@@ -35,10 +29,3 @@ Luồng đăng ký → sự kiện → nhóm → mời → truy vấn khoảng �
 
 
 Ô lịch nhóm có status free, partial hoặc busy. Nếu thiếu quyền hoặc hồ sơ, status là null, unavailable là private hoặc missing và các danh sách khoảng trống. Mỗi gợi ý có unavailable chứa ID thiếu dữ liệu trong missing. Lỗi đọc cơ sở dữ liệu trả lỗi HTTP.
-=======
-Hành động nhóm gồm share (share), edit (name, avatar, description), invite (email tùy chọn), revoke, nudge/transfer/remove (target), role (target và role), leave, delete. Hoạt động gồm propose (title, options gồm start/end), vote (activity, choices là chỉ mục từ 0, [] để thu hồi), final (activity, chosen), cancel (activity), respond (activity, response yes/no/maybe).
-Socket.IO nhận auth.token lúc kết nối. Khi connect hoặc nhận sync không payload, tải lại các truy vấn hiện hành. Không gửi token qua query string.
-
-Luồng đăng ký → sự kiện → nhóm → mời → xác nhận → truy vấn khoảng → đề xuất và bình chọn. Socket không nhận yêu cầu tự tham gia phòng.
-
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf

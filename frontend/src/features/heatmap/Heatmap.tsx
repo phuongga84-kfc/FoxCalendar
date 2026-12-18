@@ -26,16 +26,12 @@ export function Heatmap({ rows, windows }: { rows: Row[]; windows: Span[] }) {
         windows.map((w, i) => {
           const start = w.start + j * step * minute,
             end = Math.min(w.end, start + step * minute);
-<<<<<<< HEAD
           return {
             start,
             end,
             index: i,
             ids: attending(people[i], { start, end }),
           };
-=======
-          return { start, end, ids: attending(people[i], { start, end }) };
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
         }),
     );
   }, [open, windows, rows, step]);
@@ -129,7 +125,6 @@ export function Heatmap({ rows, windows }: { rows: Row[]; windows: Span[] }) {
               .map((x) => x.name)
               .join(", ") || "Không có"}
           </p>
-<<<<<<< HEAD
           <h3>Bận</h3>
           <p>
             {rows
@@ -149,15 +144,6 @@ export function Heatmap({ rows, windows }: { rows: Row[]; windows: Span[] }) {
                 .join(", ")}
             </p>
           )}
-=======
-          <h3>Bận hoặc chưa rõ</h3>
-          <p>
-            {rows
-              .filter((r) => !active.ids.includes(r.id))
-              .map((x) => x.name)
-              .join(", ") || "Không có"}
-          </p>
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
         </Modal>
       )}
     </section>

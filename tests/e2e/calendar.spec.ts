@@ -97,14 +97,8 @@ for (const [width, height] of [
       .getByRole("button", { name: "Tạo nhóm" })
       .click();
     const first = page.locator("tbody tr").first();
-<<<<<<< HEAD
     await expect(first).toContainText("Rảnh một phần");
     await expect(page.locator(".stats > div")).toHaveCount(3);
-=======
-    await expect(first).toContainText("Chưa rõ");
-    await click("Xác nhận 7 ngày");
-    await expect(first).toContainText("Một phần");
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
     await fit();
     const sticky = page.locator("tbody td").first(),
       left = (await sticky.boundingBox())!.x;
@@ -117,11 +111,7 @@ for (const [width, height] of [
       await page.getByLabel("Tối thiểu (phút)").fill("800");
       await expect(first.locator("button").first()).toHaveText("Bận");
       await page.getByLabel("Tối thiểu (phút)").fill("60");
-<<<<<<< HEAD
       await expect(first.locator("button").first()).toHaveText("Rảnh một phần");
-=======
-      await expect(first.locator("button").first()).toHaveText("Một phần");
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
       await first.locator("button").first().click();
       await expect(page.getByRole("dialog")).toContainText(
         "Tổng thời gian rảnh",

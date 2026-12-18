@@ -99,17 +99,8 @@ it("recurrence exceptions", () =>
       new Set([base.start]),
     ),
   ).toHaveLength(2));
-<<<<<<< HEAD
 it("empty shared calendar", () =>
   expect(availability(w, []).status).toBe("free"));
-=======
-it.each(["hidden", "unconfirmed"])("%s", () =>
-  expect(availability(w, [], 60, false)).toMatchObject({
-    free: [],
-    status: "unknown",
-  }),
-);
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 const people = [
   { id: "A", ...calc([120, 840]) },
   { id: "B", ...calc([0, 720]) },

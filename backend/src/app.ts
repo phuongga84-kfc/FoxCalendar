@@ -1,7 +1,4 @@
-<<<<<<< HEAD
 import { weatherRoutes } from "./modules/weather/service.js";
-=======
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 import { matrix } from "./modules/availability/matrix.js";
 import { activities } from "./modules/activities/list.js";
 import { notify } from "./modules/notifications/notify.js";
@@ -31,10 +28,6 @@ import {
   Group,
   Invite,
   Event,
-<<<<<<< HEAD
-=======
-  Confirmation,
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   Exception,
   Settings,
   Notice,
@@ -64,22 +57,9 @@ import {
   event,
   group,
   range,
-<<<<<<< HEAD
   types,
 } from "../../packages/shared-types/index.js";
 import { at, day, overlaps } from "../../packages/availability-engine/index.js";
-=======
-  date,
-  types,
-} from "../../packages/shared-types/index.js";
-import {
-  at,
-  fmt,
-  day,
-  days,
-  overlaps,
-} from "../../packages/availability-engine/index.js";
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 export function createApp(env: Record<string, string | undefined>) {
   const secret = z.string().min(32).parse(env.JWT_SECRET),
     origin = z.url().parse(env.ORIGIN),
@@ -117,10 +97,7 @@ export function createApp(env: Record<string, string | undefined>) {
     next();
   });
   app.get("/api/health", (_, res) => res.json({ ok: true }));
-<<<<<<< HEAD
   app.use("/api/weather", weatherRoutes());
-=======
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   const options = {
     sameSite: "strict" as const,
     httpOnly: true,
@@ -216,18 +193,6 @@ export function createApp(env: Record<string, string | undefined>) {
       (await occurrences([res.locals.user], w)).filter((e) => overlaps(e, w)),
     );
   });
-<<<<<<< HEAD
-=======
-  app.get("/api/confirmed", async (req, res) => {
-    const from = date.parse(req.query.date);
-    res.json(
-      await Confirmation.distinct("date", {
-        user: res.locals.user,
-        date: { $gte: from, $lt: fmt(at(from) + 7 * day) },
-      }),
-    );
-  });
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   app.get("/api/groups", async (_, res) => {
     const groups = [];
     for (const m of await Member.find({ user: res.locals.user })) {
@@ -259,7 +224,6 @@ export function createApp(env: Record<string, string | undefined>) {
     const user = res.locals.user,
       p = await Settings.findOne({ user });
     res.json({
-<<<<<<< HEAD
       disabled: (p?.disabled || []).filter((kind: string) => kind !== "nudge"),
       muted: p?.muted || [],
       key: push ? env.VAPID_PUBLIC : null,
@@ -267,12 +231,6 @@ export function createApp(env: Record<string, string | undefined>) {
         { user, kind: { $ne: "nudge" } },
         "message createdAt",
       )
-=======
-      disabled: p?.disabled || [],
-      muted: p?.muted || [],
-      key: push ? env.VAPID_PUBLIC : null,
-      notifications: await Notice.find({ user }, "message createdAt")
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
         .sort({ createdAt: -1 })
         .limit(50),
     });
@@ -291,11 +249,7 @@ export function createApp(env: Record<string, string | undefined>) {
         if (op === "events") {
           const data = event.parse(body),
             doc = await Event.create({ ...stored(data), user });
-<<<<<<< HEAD
           await changed(user);
-=======
-          await changed(user, data);
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
           output = item(doc);
         } else await modify(user, body);
         if (op === "events" || body.data) {
@@ -329,17 +283,9 @@ export function createApp(env: Record<string, string | undefined>) {
           .min(1)
           .max(100)
           .parse(body.entries);
-<<<<<<< HEAD
         for (const x of entries) {
           const external = digest(x.uid),
             doc = await Event.findOne({ user, external, source: "ics" });
-=======
-        const impacted = [];
-        for (const x of entries) {
-          const external = digest(x.uid),
-            doc = await Event.findOne({ user, external, source: "ics" });
-          if (doc) impacted.push(item(doc));
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
           if (x.cancel) {
             if (doc) await doc.deleteOne();
             continue;
@@ -355,24 +301,8 @@ export function createApp(env: Record<string, string | undefined>) {
               source: "ics",
               ...stored(x.data),
             });
-<<<<<<< HEAD
         }
         await changed(user);
-=======
-          impacted.push(x.data);
-        }
-        await changed(user, ...impacted);
-      } else if (op === "confirm") {
-        const start = at(date.parse(body.date)),
-          n = z.union([z.literal(1), z.literal(7)]).parse(body.days);
-        for (const date of days({ start, end: start + n * day }))
-          await Confirmation.updateOne(
-            { user, date },
-            { user, date },
-            { upsert: true },
-          );
-        await User.updateOne({ _id: user }, { changed: now });
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
       } else if (op === "groups") {
         const g = await Group.create(group.parse(body));
         await Member.create({ group: g._id, user, role: "owner" });
@@ -405,11 +335,7 @@ export function createApp(env: Record<string, string | undefined>) {
         const input = z
           .object({
             muted: z.array(id).max(500),
-<<<<<<< HEAD
             disabled: z.array(z.enum(types)).max(types.length),
-=======
-            disabled: z.array(z.enum(types)).max(7),
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
             push: z
               .object({
                 endpoint: z.url().refine((s) => {
@@ -457,10 +383,6 @@ export function createApp(env: Record<string, string | undefined>) {
         });
         for (const model of [
           Event,
-<<<<<<< HEAD
-=======
-          Confirmation,
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
           Notice,
           Refresh,
           Audit,

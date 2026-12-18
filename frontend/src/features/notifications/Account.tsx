@@ -11,13 +11,10 @@ import {
 } from "../../services/api";
 import { Button, Modal, Loading, ErrorState } from "../../components/ui";
 import { types } from "../../../../packages/shared-types/index";
-<<<<<<< HEAD
 import { lazy, Suspense } from "react";
 const WeatherSettings = lazy(() =>
   import("../weather/Weather").then((m) => ({ default: m.WeatherSettings })),
 );
-=======
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 export function Account({
   close,
   inbox,
@@ -57,15 +54,12 @@ export function Account({
         <>
           <p>{user.email} · Giờ Việt Nam (UTC+7)</p>
           <details>
-<<<<<<< HEAD
             <summary>Thời tiết</summary>
             <Suspense fallback={<Loading />}>
               <WeatherSettings />
             </Suspense>
           </details>
           <details>
-=======
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
             <summary>Nhận thông báo</summary>
             {types.map((t, i) => (
               <label key={t}>
@@ -89,10 +83,6 @@ export function Account({
                     "Thay đổi",
                     "Nhắc lịch",
                     "Trùng lịch",
-<<<<<<< HEAD
-=======
-                    "Nhắc cập nhật",
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
                   ][i]
                 }
               </label>

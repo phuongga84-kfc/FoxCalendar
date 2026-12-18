@@ -6,13 +6,10 @@
   "scripts": {
     "lint": "eslint frontend/src backend/src packages tests scripts",
     "dev": "vite",
-<<<<<<< HEAD
     "seed:demo": "tsx scripts/seed-demo-data.ts",
     "seed:demo:reset": "tsx scripts/seed-demo-data.ts --reset",
     "seed:demo:ui": "tsx scripts/check-demo-ui.ts",
     "seed:demo:verify": "tsx scripts/seed-demo-data.ts --verify",
-=======
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
     "db:check": "tsx scripts/check-mongo.ts",
     "api": "tsx backend/src/main.ts",
     "local": "tsx backend/src/local.ts",

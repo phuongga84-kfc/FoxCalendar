@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Lịch ngày, tuần và thời tiết
 
 [Hướng dẫn, danh sách file, điều khoản API và ảnh trước/sau](WEATHER.md)
@@ -24,8 +23,6 @@ Dùng Context7 MCP, Playwright MCP, Chrome DevTools MCP, skill chrome-devtools-m
 - Lượt đầu phát hiện lỗi ghép tiền tố thứ trong Chrome. Đã chuyển sang tính thứ ISO theo giờ Việt Nam, kiểm tra đủ bảy ngày từ trình duyệt đặt múi giờ New York. Playwright hồi quy đạt 12/12 trên MongoDB tạm, gồm chín kích thước 320–1920 px. Vitest đạt 30/30. ESLint và build production đạt. Chưa đo FPS.
 - Chạy seed hai lần rồi reset trên replica set tạm giữ được tài khoản ngoài bộ demo. Atlas chỉ chạy tạo và xác minh. Công cụ gồm Mongoose, Context7 MCP, Chrome DevTools MCP, Playwright MCP và Playwright CLI. Chưa triển khai bản cập nhật.
 
-=======
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 # Khôi phục phiên đăng nhập · 18/12/2026
 
 - Chrome với MongoDB tạm, qua Vite preview. Playwright đạt 12/12 trong 1,9 phút. Đã kiểm tra đăng nhập bằng mật khẩu và đối chiếu email sau tải lại, mất dấu phiên trong localStorage, đăng xuất, một lần API trả 503 và hai thẻ cùng tải trang.

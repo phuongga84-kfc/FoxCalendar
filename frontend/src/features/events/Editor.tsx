@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-<<<<<<< HEAD
 import { lazy, Suspense, type ComponentProps } from "react";
 const WeatherInEditor = lazy(() =>
   import("../weather/Weather").then((m) => ({ default: m.EventWeather })),
@@ -12,8 +11,6 @@ function EventWeather(props: ComponentProps<typeof WeatherInEditor>) {
     </Suspense>
   );
 }
-=======
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 
 import { Button, Modal } from "../../components/ui";
 import { client, write } from "../../services/api";
@@ -28,18 +25,13 @@ import {
 } from "../../../../packages/availability-engine/index";
 export function Editor({
   date,
-<<<<<<< HEAD
   item,
   slot,
   duplicate,
-=======
-  item: e,
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   close,
 }: {
   date: string;
   item?: Item;
-<<<<<<< HEAD
   slot: { start?: number; allDay?: boolean; copy?: Item };
   duplicate: (item: Item) => void;
   close: () => void;
@@ -53,14 +45,6 @@ export function Editor({
         ? item.origin
         : (e?.start ?? slot.start ?? at(date, "09:00")),
     finish = original + (e ? e.end - e.start : slot.allDay ? day : 60 * minute);
-=======
-  close: () => void;
-}) {
-  const [scope, choose] = useState(e && e.repeat !== "none" ? "one" : "all");
-  const original =
-      e && scope === "all" ? e.origin : (e?.start ?? at(date, "09:00")),
-    finish = original + (e ? e.end - e.start : 60 * minute);
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   const {
     register,
     handleSubmit,
@@ -74,7 +58,6 @@ export function Editor({
       color: e?.color || "#225de2",
       location: e?.location || "",
       notes: e?.notes || "",
-<<<<<<< HEAD
       allDay: e?.allDay ?? slot.allDay ?? false,
       busy: e?.busy ?? true,
       start: fmt(original),
@@ -85,18 +68,6 @@ export function Editor({
       weekdays: item?.weekdays.map(String) || [],
       until: item?.until || "",
       count: item?.count?.toString() || "",
-=======
-      allDay: e?.allDay ?? false,
-      busy: e?.busy ?? true,
-      start: fmt(original),
-      end: fmt(finish - (e?.allDay ? day : 0)),
-      from: fmt(original, "HH:mm"),
-      to: fmt(finish, "HH:mm"),
-      repeat: e?.repeat || "none",
-      weekdays: e?.weekdays.map(String) || [],
-      until: e?.until || "",
-      count: e?.count?.toString() || "",
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
       before: e?.before || 0,
       after: e?.after || 0,
       reminder: e?.reminder?.toString() || "",
@@ -136,24 +107,15 @@ export function Editor({
       const previous = client.getQueriesData<Item[]>(filter);
       const snapshots = previous.map(([key, items]) => {
         const range = key[1] as { from: string; to: string };
-<<<<<<< HEAD
         const next = (items || []).filter((x) => x.id !== item?.id);
-=======
-        const next = (items || []).filter((x) => x.id !== e?.id);
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
         if (
           data &&
           overlaps(data, { start: at(range.from), end: at(range.to) + day })
         )
           next.push({
             ...data,
-<<<<<<< HEAD
             id: item?.id || crypto.randomUUID(),
             version: item?.version || 0,
-=======
-            id: e?.id || crypto.randomUUID(),
-            version: e?.version || 0,
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
             origin: data.start,
           });
         const saved = client.setQueryData(
@@ -167,7 +129,6 @@ export function Editor({
       });
       return () => snapshots.forEach((restore) => restore());
     };
-<<<<<<< HEAD
     return item
       ? write(
           "edit",
@@ -178,40 +139,23 @@ export function Editor({
             start: item.start,
             data,
           },
-=======
-    return e
-      ? write(
-          "edit",
-          { id: e.id, version: e.version, scope, start: e.start, data },
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
           close,
           preview,
         )
       : write("events", data, close, preview);
   };
-<<<<<<< HEAD
   if (item?.activity && e)
-=======
-  if (e?.activity)
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
     return (
       <Modal title={e.title} close={close}>
         <p>
           {fmt(e.start, "dd/MM HH:mm")} – {fmt(e.end, "dd/MM HH:mm")}
         </p>
-<<<<<<< HEAD
         <EventWeather start={e.start} end={e.end} location={e.location} />
-=======
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
         Thay đổi phản hồi trong Lịch nhóm.
       </Modal>
     );
   return (
-<<<<<<< HEAD
     <Modal title={item ? "Sửa sự kiện" : "Tạo sự kiện"} close={close}>
-=======
-    <Modal title={e ? "Sửa sự kiện" : "Tạo sự kiện"} close={close}>
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
       <form
         onSubmit={handleSubmit((v) => {
           const start = at(v.start, all ? "00:00" : v.from),
@@ -240,11 +184,7 @@ export function Editor({
           return send(data.data);
         })}
       >
-<<<<<<< HEAD
         {item && item.repeat !== "none" && (
-=======
-        {e && e.repeat !== "none" && (
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
           <label>
             Phạm vi
             <select value={scope} onChange={(x) => change(x.target.value)}>
@@ -300,14 +240,11 @@ export function Editor({
             {!all && <input required type="time" {...register("to")} />}
           </label>
         </div>
-<<<<<<< HEAD
         <EventWeather
           start={at(watch("start"), all ? "00:00" : watch("from"))}
           end={at(watch("end"), all ? "00:00" : watch("to")) + (all ? day : 0)}
           location={watch("location")}
         />
-=======
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
         {scope !== "one" && (
           <>
             <label>
@@ -408,7 +345,6 @@ export function Editor({
           </select>
         </label>
         <div className="line justify-between">
-<<<<<<< HEAD
           {item && (
             <button
               type="button"
@@ -419,9 +355,6 @@ export function Editor({
             </button>
           )}
           {item && (
-=======
-          {e && (
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
             <Button
               type="button"
               className="danger"

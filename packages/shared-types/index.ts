@@ -94,8 +94,4 @@ export const types = [
   "change",
   "reminder",
   "conflict",
-<<<<<<< HEAD
-=======
-  "nudge",
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 ] as const;

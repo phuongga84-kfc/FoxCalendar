@@ -574,13 +574,6 @@ article {
   background: #ffe3e5;
   color: #ad2438;
 }
-<<<<<<< HEAD
-=======
-.unknown {
-  background: #e9edf4;
-  color: #465874;
-}
->>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 @media (min-width: 680px) {
   .toolbar {
     gap: 18px;
