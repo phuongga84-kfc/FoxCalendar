@@ -43,6 +43,7 @@ const user = String,
   expires = Date;
 export const User = model(
     "users",
+<<<<<<< HEAD
     {
       demoSet: String,
       username: String,
@@ -51,10 +52,14 @@ export const User = model(
       hash: String,
       changed: Date,
     },
+=======
+    { name: String, email: String, hash: String, changed: Date },
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
     ["email"],
   ),
   Settings = model(
     "user_settings",
+<<<<<<< HEAD
     {
       demoSet: String,
       user,
@@ -62,12 +67,18 @@ export const User = model(
       disabled: [String],
       push: Object,
     },
+=======
+    { user, muted: [String], disabled: [String], push: Object },
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
     ["user"],
   ),
   Event = model(
     "personal_events",
     {
+<<<<<<< HEAD
       demoSet: String,
+=======
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
       user,
       title: String,
       kind: String,
@@ -98,14 +109,22 @@ export const User = model(
   Exception = model("event_exceptions", { event: String, original: Date }, [
     "event original",
   ]),
+<<<<<<< HEAD
   Group = model("groups", {
     demoSet: String,
+=======
+  Confirmation = model("availability_confirmations", { user, date: String }, [
+    "user date",
+  ]),
+  Group = model("groups", {
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
     name: String,
     description: String,
     avatar: String,
   }),
   Member = model(
     "group_members",
+<<<<<<< HEAD
     {
       demoSet: String,
       group,
@@ -113,6 +132,9 @@ export const User = model(
       role: String,
       share: { type: String, default: "status" },
     },
+=======
+    { group, user, role: String, share: { type: String, default: "status" } },
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
     ["group user"],
     ["user"],
   ),

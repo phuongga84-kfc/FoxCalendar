@@ -255,6 +255,12 @@ function Manage({
               {r.name} · {r.role}
             </b>
             <div className="line flex-wrap">
+<<<<<<< HEAD
+=======
+              <Button onClick={() => act("nudge", { target: r.id })}>
+                Nhắc cập nhật
+              </Button>
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
               {owner && (
                 <>
                   <Button

@@ -1,7 +1,15 @@
 import { z } from "zod";
+<<<<<<< HEAD
 import { Event, Exception, User } from "../../config/db.js";
 import {
   day,
+=======
+import { Event, Exception, Confirmation, User } from "../../config/db.js";
+import {
+  at,
+  day,
+  days,
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   expand,
   starts,
   type Span,
@@ -43,7 +51,23 @@ export async function occurrences(users: string[], w: Span) {
     )
     .sort((a, b) => a.start - b.start);
 }
+<<<<<<< HEAD
 export async function changed(user: string) {
+=======
+export async function changed(user: string, ...events: any[]) {
+  const dates = await Confirmation.find({ user }).sort({ date: 1 });
+  if (dates.length) {
+    const range = {
+      start: at(dates[0].date),
+      end: at(dates.at(-1)!.date) + day,
+    };
+    const affected = new Set<string>();
+    for (const e of events)
+      for (const x of expand(e, range))
+        for (const d of days(x.block)) affected.add(d);
+    await Confirmation.deleteMany({ user, date: { $in: [...affected] } });
+  }
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   await User.updateOne({ _id: user }, { $set: { changed: new Date() } });
 }
 const edit = z.object({
@@ -80,7 +104,11 @@ export async function modify(user: string, body: unknown) {
       if (data.start !== old.start || old.repeat !== data.repeat)
         await Exception.deleteMany({ event: id });
     }
+<<<<<<< HEAD
     await changed(user);
+=======
+    await changed(user, old, ...(data ? [data] : []));
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
     return;
   }
   const past = [...starts(old, start + 1)];
@@ -111,5 +139,15 @@ export async function modify(user: string, body: unknown) {
         { $set: { event: replacement._id } },
       );
   }
+<<<<<<< HEAD
   await changed(user);
+=======
+  await changed(
+    user,
+    one
+      ? { ...old, start, end: start + old.end - old.start, repeat: "none" }
+      : old,
+    ...(data ? [data] : []),
+  );
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 }

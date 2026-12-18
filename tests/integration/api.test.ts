@@ -51,6 +51,10 @@ const find = (n: number, g = 0) =>
     required: [],
     min: 120,
   });
+<<<<<<< HEAD
+=======
+const confirm = () => post(2, "confirm", { date: d, days: 1 }).expect(200);
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 beforeAll(async () => {
   db = await MongoMemoryReplSet.create({
     binary: { version: "8.3.16" },
@@ -137,10 +141,19 @@ it("sync create/update/delete, reconnect, overlapping groups, no leaks, version 
     (await find(g ? 3 : 1, g).expect(200)).body.rows.find(
       (x: any) => x.name === "U2",
     ).cells[0];
+<<<<<<< HEAD
+=======
+  await confirm();
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   await new Promise((r) => setTimeout(r, 60));
   const signal = watch(),
     added = await post(2, "events", input).expect(200);
   expect(await signal).toEqual([[], []]);
+<<<<<<< HEAD
+=======
+  expect((await read()).status).toBe("unknown");
+  await confirm();
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   expect(await read()).toMatchObject({
     status: "partial",
     busy: [{ start: start - 15 * minute, end }],
@@ -148,7 +161,11 @@ it("sync create/update/delete, reconnect, overlapping groups, no leaks, version 
   });
   expect(JSON.stringify((await find(1)).body)).not.toContain(input.title);
   await action(2, "share", { share: "hidden" }, 1).expect(200);
+<<<<<<< HEAD
   expect((await read(1)).status).toBeNull();
+=======
+  expect((await read(1)).status).toBe("unknown");
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   const edit = {
     id: added.body.id,
     version: 0,
@@ -165,6 +182,10 @@ it("sync create/update/delete, reconnect, overlapping groups, no leaks, version 
   ).toEqual([200, 409]);
   await change;
   sockets[0].disconnect();
+<<<<<<< HEAD
+=======
+  await confirm();
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   await action(2, "share", { share: "details" }).expect(200);
   sockets[0].connect();
   await once(sockets[0] as any, "connect");
@@ -172,6 +193,10 @@ it("sync create/update/delete, reconnect, overlapping groups, no leaks, version 
   const deleted = watch();
   await post(2, "edit", { ...edit, version: 1, data: undefined }).expect(200);
   await deleted;
+<<<<<<< HEAD
+=======
+  await confirm();
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   expect((await read()).status).toBe("free");
   expect(leak).toBe(false);
   sockets.forEach((s) => s.disconnect());
@@ -239,6 +264,7 @@ it("one occurrence exception, future split and all series", async () => {
   }).expect(200);
   expect(await Event.countDocuments({ user })).toBe(1);
 });
+<<<<<<< HEAD
 it("event privacy overrides group permission and overnight needs no confirmation", async () => {
   const x = await post(2, "events", { ...input, privacy: "hidden" }).expect(
     200,
@@ -248,6 +274,17 @@ it("event privacy overrides group permission and overnight needs no confirmation
   expect(cell).toMatchObject({
     status: null,
     unavailable: "private",
+=======
+it("event privacy overrides group permission and overnight requires both dates", async () => {
+  const x = await post(2, "events", { ...input, privacy: "hidden" }).expect(
+    200,
+  );
+  await confirm();
+  const cell = (await find(1)).body.rows.find((r: any) => r.name === "U2")
+    .cells[0];
+  expect(cell).toMatchObject({
+    status: "unknown",
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
     busy: [],
     free: [],
     details: [],
@@ -258,6 +295,10 @@ it("event privacy overrides group permission and overnight needs no confirmation
     scope: "all",
     start,
   }).expect(200);
+<<<<<<< HEAD
+=======
+  await confirm();
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   const result = await post(1, "groups/" + groups[0] + "/search", {
     from: d,
     to: d,
@@ -269,7 +310,11 @@ it("event privacy overrides group permission and overnight needs no confirmation
   }).expect(200);
   expect(
     result.body.rows.find((r: any) => r.name === "U2").cells[0].status,
+<<<<<<< HEAD
   ).toBe("free");
+=======
+  ).toBe("unknown");
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 });
 it("vote, withdraw, finalize, idempotent RSVP, reschedule, cancel", async () => {
   await action(2, "propose", {

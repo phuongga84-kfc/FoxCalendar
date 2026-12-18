@@ -22,12 +22,20 @@ import {
   windowOf,
 } from "../../../../packages/availability-engine/index";
 import { search } from "../../../../packages/shared-types/index";
+<<<<<<< HEAD
 import { api, useSession } from "../../services/api";
 import { Button, Modal, ErrorState, Loading } from "../../components/ui";
 import { toast } from "sonner";
 type Cell = {
   status: keyof typeof status | null;
   unavailable?: "private" | "missing";
+=======
+import { api, write, useSession } from "../../services/api";
+import { Button, Modal, ErrorState, Loading } from "../../components/ui";
+import { toast } from "sonner";
+type Cell = {
+  status: keyof typeof status;
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   busy: Span[];
   free: Span[];
   longest: number;
@@ -40,6 +48,7 @@ export type Row = {
   role: string;
   cells: Cell[];
 };
+<<<<<<< HEAD
 type Match = Span & { ids: string[]; missing: string[]; unavailable: string[] };
 const weekday = new Intl.DateTimeFormat("vi-VN", {
   timeZone: "Asia/Ho_Chi_Minh",
@@ -57,6 +66,9 @@ function DayHeader({ start }: { start: number }) {
     </>
   );
 }
+=======
+type Match = Span & { ids: string[]; missing: string[] };
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 const presets = [
   "06:00–12:00",
   "12:00–18:00",
@@ -77,18 +89,30 @@ const StateCell = memo(function StateCell({
   date: string;
   onSelect: (id: string, date: string) => void;
 }) {
+<<<<<<< HEAD
   if (!cell.status)
     return (
       <span className="access-note">
         {cell.unavailable === "private" ? "Không chia sẻ" : "Không có dữ liệu"}
       </span>
     );
+=======
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   const Icon = icons[cell.status];
   return (
     <button
       className={cell.status}
       aria-pressed={selected}
+<<<<<<< HEAD
       title={status[cell.status] + " · Liên tục " + cell.longest + " phút"}
+=======
+      title={
+        status[cell.status] +
+        (cell.status === "unknown"
+          ? ""
+          : " · Liên tục " + cell.longest + " phút")
+      }
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
       onClick={() => onSelect(id, date)}
     >
       <span key={cell.status}>
@@ -149,7 +173,11 @@ export function Planner({
     windows.findIndex((w) => fmt(w.start) === focus),
   );
   const active = windows[activeIndex];
+<<<<<<< HEAD
   const member = q.isError ? undefined : rows.find((r) => r.id === detail?.id);
+=======
+  const member = rows.find((r) => r.id === detail?.id);
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   const index = windows.findIndex((w) => fmt(w.start) === detail?.date);
   const criteriaValid =
     search.safeParse(draft).success &&
@@ -189,14 +217,21 @@ export function Planner({
       id: String(i),
       header: () => (
         <button
+<<<<<<< HEAD
           aria-label={
             weekday.format(w.start) + ", " + fmt(w.start, "dd/MM/yyyy")
           }
+=======
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
           aria-pressed={i === activeIndex}
           className={fmt(w.start) === today ? "now" : ""}
           onClick={() => selectDay(fmt(w.start))}
         >
+<<<<<<< HEAD
           <DayHeader start={w.start} />
+=======
+          {fmt(w.start, "dd/MM")}
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
         </button>
       ),
       cell: ({ row: { original: r } }: { row: { original: Row } }) => (
@@ -278,6 +313,20 @@ export function Planner({
               {s}
             </Button>
           ))}
+<<<<<<< HEAD
+=======
+          <Button
+            className="ml-auto"
+            onClick={() => write("confirm", { date: args.from, days: 1 })}
+          >
+            Xác nhận {fmt(at(args.from), "dd/MM")}
+          </Button>
+          <Button
+            onClick={() => write("confirm", { date: args.from, days: 7 })}
+          >
+            Xác nhận 7 ngày
+          </Button>
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
         </div>
         <form
           onSubmit={(e) => {
@@ -525,6 +574,7 @@ export function Planner({
                   {display.map((r) => (
                     <tr key={r.id}>
                       {r.getVisibleCells().map((c) => (
+<<<<<<< HEAD
                         <td
                           key={c.id}
                           className={
@@ -533,6 +583,9 @@ export function Planner({
                               : undefined
                           }
                         >
+=======
+                        <td key={c.id}>
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
                           {flexRender(c.column.columnDef.cell, c.getContext())}
                         </td>
                       ))}
@@ -549,7 +602,14 @@ export function Planner({
             {!table.getRowModel().rows.length && (
               <p>Không tìm thấy thành viên</p>
             )}
+<<<<<<< HEAD
             <p>Bộ lọc thành viên chỉ thay đổi bảng.</p>
+=======
+            <p>
+              Bộ lọc thành viên chỉ thay đổi bảng. Lịch chưa xác nhận đủ ngày sẽ
+              hiển thị “Chưa rõ”.
+            </p>
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
           </section>
 
           <Results matches={matches} rows={rows} />

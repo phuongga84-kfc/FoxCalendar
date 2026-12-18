@@ -37,6 +37,10 @@ test("Hai tài khoản · giữ ô đang mở, cuộn và đồng bộ lại", a
   await post("join", code, member.token);
   const date = fmt(Date.now()),
     start = at(date, "10:00");
+<<<<<<< HEAD
+=======
+  await post("confirm", { date, days: 7 }, member.token);
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: "Đăng nhập" }).first().click();
@@ -73,6 +77,11 @@ test("Hai tài khoản · giữ ô đang mở, cuộn và đồng bộ lại", a
     color: "#225de2",
   };
   const e = await post("events", payload, member.token);
+<<<<<<< HEAD
+=======
+  await expect(dialog).toContainText("Chưa rõ");
+  await post("confirm", { date, days: 1 }, member.token);
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   await expect(dialog).toContainText("750 phút");
   await expect(dialog).not.toContainText("Nội dung riêng");
   expect(await scroller.evaluate((x) => x.scrollLeft)).toBe(95);
@@ -85,6 +94,10 @@ test("Hai tài khoản · giữ ô đang mở, cuộn và đồng bộ lại", a
     { id: e.id, start, scope: "all", version: 0 },
     member.token,
   );
+<<<<<<< HEAD
+=======
+  await post("confirm", { date, days: 1 }, member.token);
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   await page.context().setOffline(false);
   await expect(dialog).toContainText("840 phút", { timeout: 25000 });
   await page.keyboard.press("Escape");

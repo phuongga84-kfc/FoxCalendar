@@ -505,7 +505,12 @@ details[open] > *:not(summary) {
 }
 .free,
 .partial,
+<<<<<<< HEAD
 .busy {
+=======
+.busy,
+.unknown {
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   --tint: var(--green);
   color: #11643c;
   background: color-mix(in srgb, var(--tint) 14%, var(--paper));
@@ -518,6 +523,13 @@ details[open] > *:not(summary) {
   --tint: var(--red);
   color: #ab2231;
 }
+<<<<<<< HEAD
+=======
+.unknown {
+  --tint: var(--gray);
+  color: #475569;
+}
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 .dark .free {
   color: #87edb8;
 }
@@ -527,9 +539,18 @@ details[open] > *:not(summary) {
 .dark .busy {
   color: #ffa4a4;
 }
+<<<<<<< HEAD
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+=======
+.dark .unknown {
+  color: #c0cfe6;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   gap: 10px;
 }
 .stats > div {
@@ -895,6 +916,12 @@ details[open] > *:not(summary) {
     padding: 4px 7px;
     border-radius: 6px;
   }
+<<<<<<< HEAD
+=======
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   .sync span,
   .sync:has(span):not([title]) {
     display: flex;
@@ -1133,6 +1160,7 @@ details[open] > *:not(summary) {
     height: 468px;
   }
 }
+<<<<<<< HEAD
 
 .matrix th button {
   display: flex;
@@ -1186,3 +1214,5 @@ details[open] > *:not(summary) {
     display: none;
   }
 }
+=======
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf

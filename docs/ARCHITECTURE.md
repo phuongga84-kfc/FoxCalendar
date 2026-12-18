@@ -1,9 +1,16 @@
 # Kiến trúc
 React → REST Express → Mongoose replica set. Socket.IO chỉ phát tín hiệu yêu cầu tải lại vào phòng riêng do server gán. TanStack Query tải lại theo danh tính hiện tại.
+<<<<<<< HEAD
 Nguồn chuẩn là personal_events. API mở rộng chuỗi theo giờ Việt Nam rồi loại ngoại lệ. Quyền nhóm là trần của chia sẻ từng sự kiện. Chỉ tính rảnh khi có quyền đọc trạng thái và đã tải thành công. Tính khoảng nửa mở bằng mili giây UTC. Gộp bận trước khi lấy phần bù. Tại mỗi mốc bắt đầu rảnh, xét người có thể ở trọn thời lượng và lấy điểm kết thúc chung. Heatmap dùng khoảng riêng.
 Quy tắc biên. Giờ kết thúc nhỏ hơn hoặc bằng giờ bắt đầu tìm kiếm nghĩa là ngày kế. Hai giờ bằng nhau cho 24 giờ. Tối thiểu 1 phút. Khi trạng thái ẩn có thể ảnh hưởng giờ bận, trả status null và các danh sách rỗng. Trạng thái details chỉ có hiệu lực khi cả nhóm và sự kiện đều cho phép. Cùng giờ bận liền kề sẽ gộp. Bảng màu không dùng để suy luận giao.
 Bộ tìm giờ gom mốc bắt đầu vào Map. Tại mỗi mốc loại người kết thúc trước thời lượng tối thiểu, giữ đúng tập có mặt, ưu tiên số người rồi thời điểm sớm. Một phương án hợp lệ luôn dịch trái được đến mốc bắt đầu muộn nhất của các thành viên đó. Do vậy tìm được số người tối đa mà không phải rời rạc hóa phút. Không liệt kê mọi tập con. Chi phí sắp xếp O(K log K) với K khoảng, mỗi mốc có thể quét N người. Heatmap đếm người rảnh trọn ô, kể cả ô ngắn cuối cùng.
 Khi sửa một lần, lưu ngoại lệ cho mốc cũ và tạo lịch độc lập. Cần lưu ý khi dời cả chuỗi có ngoại lệ.
+=======
+Nguồn chuẩn là personal_events. API mở rộng chuỗi theo giờ Việt Nam rồi loại ngoại lệ. Quyền nhóm là trần của chia sẻ từng sự kiện. Nếu thiếu xác nhận một ngày trong cửa sổ, trả xám. Tính khoảng nửa mở bằng mili giây UTC. Gộp bận trước khi lấy phần bù. Tại mỗi mốc bắt đầu rảnh, xét người có thể ở trọn thời lượng và lấy điểm kết thúc chung. Heatmap dùng khoảng riêng.
+Quy tắc biên. Giờ kết thúc nhỏ hơn hoặc bằng giờ bắt đầu tìm kiếm nghĩa là ngày kế. Hai giờ bằng nhau cho 24 giờ. Tối thiểu 1 phút. Khi trạng thái ẩn có thể ảnh hưởng giờ bận, trả unknown và các danh sách rỗng. Trạng thái details chỉ có hiệu lực khi cả nhóm và sự kiện đều cho phép. Cùng giờ bận liền kề sẽ gộp. Bảng màu không dùng để suy luận giao.
+Bộ tìm giờ gom mốc bắt đầu vào Map. Tại mỗi mốc loại người kết thúc trước thời lượng tối thiểu, giữ đúng tập có mặt, ưu tiên số người rồi thời điểm sớm. Một phương án hợp lệ luôn dịch trái được đến mốc bắt đầu muộn nhất của các thành viên đó. Do vậy tìm được số người tối đa mà không phải rời rạc hóa phút. Không liệt kê mọi tập con. Chi phí sắp xếp O(K log K) với K khoảng, mỗi mốc có thể quét N người. Heatmap đếm người rảnh trọn ô, kể cả ô ngắn cuối cùng.
+Xác nhận theo ngày dùng chung cho các nhóm. Khi ghi sửa chuỗi có thể thu hồi rộng hơn các lần bị thay đổi để tránh kết quả xanh sai. Khi sửa một lần, lưu ngoại lệ cho mốc cũ và tạo lịch độc lập. Cần lưu ý khi dời cả chuỗi có ngoại lệ.
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 PWA chỉ cache HTML và tài nguyên tĩnh cùng origin. Không cache API. Trạng thái phiên truy cập nằm trong bộ nhớ, trình duyệt chỉ ghi dấu phiên và tùy chọn. Refresh token cookie xoay, kiểm tra phiên trong DB mỗi request. Mật khẩu bcrypt cost 12. Origin và JSON bắt buộc với POST.
 
 ## Lộ trình lịch ngoài

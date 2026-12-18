@@ -19,7 +19,11 @@ Máy kiểm thử dùng Node 26.12.1, npm 11.20.0 và Chrome. Chạy trong thư 
 ## Dùng thử
 - Chọn tiêu đề tháng để đến ngày. Khách xem lịch tự do. Đăng nhập → Đăng ký để tạo tài khoản. Tìm kiếm trong khoảng đang xem, dùng chế độ Năm để mở rộng.
 - Tạo sự kiện, đánh dấu Tính là bận và thiết lập đệm. Lịch cố định dùng lặp hằng ngày hoặc hằng tuần, chọn ngày kết thúc kế tiếp nếu qua đêm. Sự kiện cả ngày dùng ngày cuối bao gồm trên form.
+<<<<<<< HEAD
 - Lịch nhóm → Tạo nhóm → Quản lý → Tạo liên kết mời. Mở link trên trình duyệt khác hoặc quét QR bằng camera. Lịch đã chia sẻ tự động tính rảnh khi trống. Dữ liệu ẩn được loại khỏi các khoảng rảnh.
+=======
+- Lịch nhóm → Tạo nhóm → Quản lý → Tạo liên kết mời. Mở link trên trình duyệt khác hoặc quét QR bằng camera. Mỗi người xác nhận lịch sau khi nhập đủ sự kiện, kể cả ngày hôm sau nếu tìm qua đêm. Xám không góp vào số người rảnh.
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 - Đặt ngày, giờ, số phút và thành viên bắt buộc, bấm Tìm giờ rảnh. Chọn ô để xem khoảng. Bình chọn trong Hoạt động nhóm. Chỉ phản hồi Tham gia tạo lịch cá nhân.
 - Tài khoản cho phép cấu hình thông báo, nhập và xuất ICS, tải JSON và xóa tài khoản. Cần chuyển quyền hoặc xóa các nhóm mình sở hữu trước.
 - Web Push cần bộ VAPID và HTTPS, service worker chỉ đăng ký trong bản build. Chưa có OAuth Google trực tiếp.
@@ -28,6 +32,7 @@ Máy kiểm thử dùng Node 26.12.1, npm 11.20.0 và Chrome. Chạy trong thư 
 `npm test` cho Vitest và Supertest. `npm run e2e` chạy sau build, dùng Chrome đã cài, cổng 5185 và 4323 riêng. `npm run build` sinh dist và build. `node scripts/smoke.mjs` thử API đã build với DB tạm. `npx tsx scripts/benchmark.ts` đo bộ tính. `npm start` chạy API đã biên dịch với cấu hình thật.
 Xem trong docs/ các tệp PRD.md, ARCHITECTURE.md, DATABASE.md, API.md, TEST_PLAN.md, TEST_REPORT.md và DEPLOYMENT.md trước khi phát hành.
 
+<<<<<<< HEAD
 
 ## Dữ liệu demo
 
@@ -39,3 +44,5 @@ Chạy từ thư mục gốc với MongoDB replica set đã khởi tạo schema.
 - Sau khi build với VITE_API_URL trống, chạy npx tsx scripts/check-demo-ui.ts trên máy có Chrome. Script mở API cục bộ ở 127.0.0.1:5199 và đăng nhập từng tài khoản, kiểm tra quyền nhóm, tạo, sửa và xóa một sự kiện tạm của thành viên demo. Dùng cùng FOX_DEMO_TARGET với lúc seed.
 
 Với khung 08:00–22:00 và tối thiểu 60 phút, số người tối đa cùng rảnh từ ngày tạo đến ngày +6 lần lượt là 5, 1, 2, 3, 4, 0, 5. Ngày +1 có năm khoảng rảnh riêng rẽ. Ngày +7 có nhiều khoảng ngắn. Ngày +16 và +17 lần lượt còn 59 và 60 phút.
+=======
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf

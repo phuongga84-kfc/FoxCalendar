@@ -71,11 +71,19 @@ export function availability(
   w: Span,
   events: { busy: boolean; block: Span }[],
   min = 60,
+<<<<<<< HEAD
+=======
+  trusted = true,
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
 ) {
   if (!Number.isInteger(min) || min < 1 || !(w.end - w.start >= min * minute))
     throw new RangeError("Thời lượng không hợp lệ");
   const busy: Span[] = [],
     free: Span[] = [];
+<<<<<<< HEAD
+=======
+  if (!trusted) return { status: "unknown", busy, free, longest: 0 };
+>>>>>>> 32e70717d4e7304d485444969e3165bcdabbfedf
   for (const { block: b } of events
     .filter((e) => e.busy && overlaps(w, e.block))
     .sort((a, b) => a.block.start - b.block.start)) {
