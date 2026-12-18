@@ -1,0 +1,277 @@
+.wx-card,
+.wx-empty,
+.wx-event,
+.wx-popup {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  padding: 16px 20px;
+}
+.wx-card {
+  --wash: #9daec8;
+  background: color-mix(in srgb, var(--wash) 13%, var(--paper));
+  color: var(--text);
+}
+.wx-card.clear {
+  --wash: #67bdff;
+}
+.wx-card.rain {
+  --wash: #5497f6;
+}
+.wx-card.night {
+  --wash: #5c76cb;
+}
+.dark .wx-card.night {
+  --wash: #254fb1;
+}
+.wx-top,
+.wx-summary,
+.wx-main,
+.wx-metrics,
+.wx-sub,
+.wx-empty,
+.wx-location,
+.wx-event small,
+.wx-metrics span,
+.wx-sub span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.wx-top,
+.wx-summary,
+.wx-empty {
+  justify-content: space-between;
+}
+.wx-location {
+  color: var(--blue);
+  font-weight: 600;
+  gap: 7px;
+  min-height: 40px;
+  max-width: 100%;
+  flex-wrap: nowrap;
+}
+.wx-location span {
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 32ch;
+}
+.wx-top .wx-location {
+  max-width: calc(100% - 46px);
+}
+.wx-top > button:last-child {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+.wx-top [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.wx-top svg {
+  transition: transform 0.22s;
+}
+.wx-main strong {
+  font-size: clamp(26px, 3vw, 38px);
+  letter-spacing: -1.5px;
+}
+.wx-main small {
+  display: block;
+  color: var(--muted);
+}
+.wx-main svg.sky {
+  width: 44px;
+  height: 44px;
+}
+.sky.sunny {
+  color: #cf7900;
+  fill: #ffcc55;
+}
+.dark .sky.sunny {
+  color: #ffcf65;
+}
+.sky.cloudy {
+  color: var(--muted);
+}
+.sky.rainy,
+.sky.moon {
+  color: var(--blue);
+}
+.wx-metrics {
+  gap: 8px 19px;
+  font-weight: 550;
+}
+.wx-metrics span,
+.wx-sub span {
+  gap: 5px;
+}
+.wx-metrics svg {
+  color: var(--blue);
+}
+.wx-more {
+  overflow: hidden;
+}
+.wx-hours {
+  display: flex;
+  overflow-x: auto;
+  gap: 6px;
+  padding: 14px 0 8px;
+  scrollbar-width: thin;
+  position: relative;
+  overscroll-behavior-x: contain;
+}
+.wx-hours > div {
+  flex: 1 0 62px;
+  border-radius: 12px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  background: color-mix(in srgb, var(--paper) 76%, transparent);
+  font-size: 12px;
+}
+.wx-hours b {
+  font-size: 15px;
+}
+.wx-hours small {
+  color: var(--blue);
+  font-size: 11px;
+}
+.wx-hours > div[aria-current] {
+  background: var(--primary);
+  color: white;
+}
+.wx-hours [aria-current] :is(small, svg) {
+  color: white;
+}
+.wx-sub {
+  font-size: 12px;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.wx-sub svg {
+  width: 16px;
+  height: 16px;
+}
+.wx-credit {
+  display: block;
+  width: fit-content;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 6px 0 0 auto;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wx-settings,
+.wx-places,
+.wx-event {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+}
+.wx-settings > label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+}
+.wx-settings input[type="checkbox"] {
+  width: 17px;
+}
+.wx-places {
+  border-top: 1px solid var(--border);
+}
+.wx-places p,
+.wx-event p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.wx-pick {
+  flex: 1;
+  text-align: left;
+  justify-content: flex-start;
+  min-height: 44px;
+}
+.wx-event {
+  background: var(--light);
+  padding: 12px;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.wx-popup {
+  width: min(480px, 95vw);
+  max-height: 85dvh;
+  overflow: auto;
+  box-shadow: 0 16px 50px #13234d26;
+  z-index: 60;
+}
+.wx-popup .wx-card,
+.wx-popup .wx-empty {
+  padding: 10px;
+  margin-top: 10px;
+}
+.wx-skeleton {
+  background: var(--light);
+  padding: 10px;
+  border-radius: 10px;
+}
+.wx-empty {
+  background: var(--light);
+  padding-block: 10px;
+}
+.wx-empty > span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 550;
+}
+.wx-empty > span svg {
+  color: var(--blue);
+}
+.wx-skeleton {
+  min-width: min(100%, 300px);
+  min-height: 66px;
+  border-radius: 14px;
+  background: var(--paper);
+}
+.wx-event button {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .wx-card,
+  .wx-empty {
+    padding: 10px 12px;
+  }
+  .wx-summary {
+    gap: 10px;
+  }
+  .wx-metrics {
+    font-size: 12px;
+    gap: 6px 12px;
+  }
+  .wx-metrics svg {
+    width: 15px;
+  }
+  .wx-main {
+    gap: 9px;
+  }
+  .wx-main svg.sky {
+    width: 34px;
+    height: 34px;
+  }
+  .wx-sub {
+    gap: 4px 10px;
+  }
+  .wx-hours > div {
+    flex-basis: 55px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wx-top svg {
+    transition: none;
+  }
+}

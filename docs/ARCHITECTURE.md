@@ -1,0 +1,13 @@
+# Kiến trúc
+React → REST Express → Mongoose replica set. Socket.IO chỉ phát tín hiệu yêu cầu tải lại vào phòng riêng do server gán. TanStack Query tải lại theo danh tính hiện tại.
+Nguồn chuẩn là personal_events. API mở rộng chuỗi theo giờ Việt Nam rồi loại ngoại lệ. Quyền nhóm là trần của chia sẻ từng sự kiện. Chỉ tính rảnh khi có quyền đọc trạng thái và đã tải thành công. Tính khoảng nửa mở bằng mili giây UTC. Gộp bận trước khi lấy phần bù. Tại mỗi mốc bắt đầu rảnh, xét người có thể ở trọn thời lượng và lấy điểm kết thúc chung. Heatmap dùng khoảng riêng.
+Quy tắc biên. Giờ kết thúc nhỏ hơn hoặc bằng giờ bắt đầu tìm kiếm nghĩa là ngày kế. Hai giờ bằng nhau cho 24 giờ. Tối thiểu 1 phút. Khi trạng thái ẩn có thể ảnh hưởng giờ bận, trả status null và các danh sách rỗng. Trạng thái details chỉ có hiệu lực khi cả nhóm và sự kiện đều cho phép. Cùng giờ bận liền kề sẽ gộp. Bảng màu không dùng để suy luận giao.
+Bộ tìm giờ gom mốc bắt đầu vào Map. Tại mỗi mốc loại người kết thúc trước thời lượng tối thiểu, giữ đúng tập có mặt, ưu tiên số người rồi thời điểm sớm. Một phương án hợp lệ luôn dịch trái được đến mốc bắt đầu muộn nhất của các thành viên đó. Do vậy tìm được số người tối đa mà không phải rời rạc hóa phút. Không liệt kê mọi tập con. Chi phí sắp xếp O(K log K) với K khoảng, mỗi mốc có thể quét N người. Heatmap đếm người rảnh trọn ô, kể cả ô ngắn cuối cùng.
+Khi sửa một lần, lưu ngoại lệ cho mốc cũ và tạo lịch độc lập. Cần lưu ý khi dời cả chuỗi có ngoại lệ.
+PWA chỉ cache HTML và tài nguyên tĩnh cùng origin. Không cache API. Trạng thái phiên truy cập nằm trong bộ nhớ, trình duyệt chỉ ghi dấu phiên và tùy chọn. Refresh token cookie xoay, kiểm tra phiên trong DB mỗi request. Mật khẩu bcrypt cost 12. Origin và JSON bắt buộc với POST.
+
+## Lộ trình lịch ngoài
+ICS hỗ trợ tệp đơn, theo user + hash UID. Từ chối chuỗi và múi giờ chưa xử lý. Xuất các lần trong năm hiện tại. Đối với Google dự kiến authorization code + PKCE, state một lần ràng buộc phiên, redirect URI cố định, quyền tối thiểu, chọn từng lịch. Mã hóa refresh token bằng AES-GCM với khóa quản lý riêng, IV mới và AAD theo người kết nối. Lưu sync token sau khi xử lý đủ trang, cập nhật hoặc xóa theo provider + calendar + UID + occurrence, tái đồng bộ khi cursor hết hạn, thu hồi token và xóa kết nối khi ngắt. Outlook dùng Graph delta, Apple dùng CalDAV hoặc tệp ICS. Đây là thiết kế cho giai đoạn sau.
+
+Giao dịch MongoDB bảo vệ các thay đổi nhiều collection. Một tiến trình API cho bản đầu. Khi mở rộng cần adapter Socket.IO, rate limit dùng chung và hàng đợi nhắc lịch.
+
