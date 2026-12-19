@@ -173,6 +173,30 @@ it("sync create/update/delete, reconnect, overlapping groups, no leaks, version 
   await post(2, "edit", { ...edit, version: 1, data: undefined }).expect(200);
   await deleted;
   expect((await read()).status).toBe("free");
+
+  const range = { from: d, to: d, scope: "range" };
+  await post(2, "events", input).expect(200);
+  await post(2, "events", input).expect(200);
+  const preview = (await post(2, "bulk-preview", range).expect(200)).body;
+  expect(preview.full).toBe(true);
+  const args = { ...range, token: preview.token };
+  await post(2, "bulk-delete", args).expect(400);
+  const removing = watch();
+  const { ids } = (
+    await post(2, "bulk-delete", { ...args, confirmed: true }).expect(200)
+  ).body;
+  await removing;
+  expect((await read()).status).toBe("free");
+  const restoring = watch();
+  await post(2, "bulk-restore", { ids }).expect(200);
+  await restoring;
+  expect((await read()).status).toBe("partial");
+  const next = (await post(2, "bulk-preview", range).expect(200)).body;
+  await post(2, "bulk-delete", {
+    ...range,
+    token: next.token,
+    confirmed: true,
+  }).expect(200);
   expect(leak).toBe(false);
   sockets.forEach((s) => s.disconnect());
 }, 30000);
@@ -296,4 +320,85 @@ it("vote, withdraw, finalize, idempotent RSVP, reschedule, cancel", async () => 
   expect(+(await Event.findOne({ activity }))!.start).toBe(end);
   await action(0, "cancel", { activity }).expect(200);
   expect(await Event.countDocuments({ activity })).toBe(0);
+});
+it("preview, ownership, stale batch, repeated request, restore and purge", async () => {
+  const create = async (extra = {}) =>
+    (await post(5, "events", { ...input, ...extra }).expect(200)).body;
+  const a = await create(),
+    b = await create({ repeat: "weekly", count: 6 });
+  const range = { from: d, to: d, scope: "range", kind: "Học" };
+  const preview = async (args = range) =>
+    (await post(5, "bulk-preview", args).expect(200)).body;
+  await post(5, "bulk-preview", { ...range, to: "2026-01-01" }).expect(400);
+  await post(6, "bulk-preview", {
+    ...range,
+    selected: [{ id: a.id, start }],
+  }).expect(403);
+  const first = await preview();
+  expect(first.count).toBe(2);
+  await create({ kind: "Khác" });
+  await post(5, "bulk-delete", { ...range, token: first.token }).expect(409);
+  const run = async () =>
+    post(5, "bulk-delete", { ...range, token: (await preview()).token }).expect(
+      200,
+    );
+  const p = await preview(),
+    body = { ...range, token: p.token };
+  const result = await post(5, "bulk-delete", body).expect(200);
+  expect(result.body.count).toBe(2);
+  await post(5, "bulk-delete", body).expect(409);
+  expect((await preview()).count).toBe(0);
+  expect(
+    (await preview({ ...range, from: "2027-04-26", to: "2027-04-26" })).count,
+  ).toBe(1);
+  const ids = result.body.ids;
+  await post(6, "bulk-restore", { ids }).expect(409);
+  await post(5, "bulk-restore", { ids }).expect(200);
+  expect((await preview()).count).toBe(2);
+  expect(await Event.exists({ _id: b.id })).toBeTruthy();
+  const purge = { ids: (await run()).body.ids };
+  await post(5, "bulk-permanent", purge).expect(200);
+  await post(5, "bulk-restore", purge).expect(409);
+});
+
+it("Vietnam midnight, cross-year, all-day, overlap, recurring scopes", async () => {
+  const from = "2028-12-31",
+    to = "2029-01-01",
+    n = 3;
+  const make = async (start: number, end: number, extra = {}) =>
+    (await post(n, "events", { ...input, start, end, ...extra }).expect(200))
+      .body;
+  await make(at(from), at(to), { allDay: true });
+  await make(at(from, "23:30"), at(to, "00:30"));
+  await make(at("2028-12-30"), at("2029-01-03"));
+  const weekly = await make(at(from, "10:00"), at(from, "11:00"), {
+    repeat: "weekly",
+    count: 5,
+  });
+  const range = { from, to, scope: "range" };
+  const preview = async (args: object) =>
+    (await post(n, "bulk-preview", args).expect(200)).body;
+  expect((await preview(range)).count).toBe(3);
+  expect((await preview({ ...range, to: from, single: true })).count).toBe(1);
+  expect((await preview({ ...range, to: from, cross: true })).outside).toBe(
+    true,
+  );
+  expect((await preview({ ...range, to: from, cross: true })).count).toBe(4);
+  const all = { ...range, to: "2029-02-01" };
+  const selected = [{ id: weekly.id, start: at("2029-01-14", "10:00") }];
+  for (const [scope, remaining] of [
+    ["one", 4],
+    ["range", 0],
+    ["all", 0],
+    ["future", 2],
+  ] as const) {
+    const args = { ...all, scope, selected };
+    const p = await preview(args);
+    const { ids } = (
+      await post(n, "bulk-delete", { ...args, token: p.token }).expect(200)
+    ).body;
+    expect((await preview(all)).count).toBe(remaining + 2);
+    await post(n, "bulk-restore", { ids }).expect(200);
+    expect((await preview(all)).count).toBe(7);
+  }
 });

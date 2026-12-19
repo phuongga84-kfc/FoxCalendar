@@ -380,6 +380,7 @@ export default function Schedule({
                     layout="position"
                     whileTap={{ scale: 0.99 }}
                     className="agenda-item"
+                    data-occur={e.id + "@" + e.start}
                     key={e.id + e.start}
                     onClick={() => edit(e)}
                   >
@@ -471,6 +472,10 @@ export default function Schedule({
                 durationEditable: false,
                 extendedProps: { item: e },
               }))}
+              eventDidMount={(v) => {
+                const x = v.event.extendedProps.item;
+                v.el.dataset.occur = x.id + "@" + x.start;
+              }}
               eventClick={(v) => edit(v.event.extendedProps.item)}
               dateClick={(v) => {
                 if (

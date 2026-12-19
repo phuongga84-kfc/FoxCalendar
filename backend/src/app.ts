@@ -1,3 +1,5 @@
+import { Trash } from "./config/db.js";
+import { manage, trash } from "./modules/events/manage.js";
 import { weatherRoutes } from "./modules/weather/service.js";
 import { matrix } from "./modules/availability/matrix.js";
 import { activities } from "./modules/activities/list.js";
@@ -76,9 +78,17 @@ export function createApp(env: Record<string, string | undefined>) {
         cb(null, !req.headers.origin || req.headers.origin === origin),
     });
   if (secure) app.set("trust proxy", "loopback");
+  app.use(helmet(), cors({ origin, credentials: true }));
   app.use(
-    helmet(),
-    cors({ origin, credentials: true }),
+    [
+      "/api/bulk-preview",
+      "/api/bulk-delete",
+      "/api/bulk-restore",
+      "/api/bulk-permanent",
+    ],
+    express.json({ limit: "450kb" }),
+  );
+  app.use(
     express.json({ limit: "100kb" }),
     cookie(),
     rateLimit({
@@ -235,6 +245,9 @@ export function createApp(env: Record<string, string | undefined>) {
         .limit(50),
     });
   });
+  app.get("/api/events/trash", async (_, res) => {
+    res.json(await trash(res.locals.user));
+  });
   registerExport(app);
   app.post("/api/:operation", async (req, res) => {
     const user = String(res.locals.user),
@@ -245,7 +258,10 @@ export function createApp(env: Record<string, string | undefined>) {
     const result = await tx(async () => {
       check(await User.exists({ _id: user }), 401);
       let output;
-      if (op === "events" || op === "edit") {
+      if (op === "bulk-preview") return manage(user, op, body);
+      else if (["bulk-delete", "bulk-restore", "bulk-permanent"].includes(op))
+        output = await manage(user, op, body);
+      else if (op === "events" || op === "edit") {
         if (op === "events") {
           const data = event.parse(body),
             doc = await Event.create({ ...stored(data), user });
@@ -383,6 +399,7 @@ export function createApp(env: Record<string, string | undefined>) {
         });
         for (const model of [
           Event,
+          Trash,
           Notice,
           Refresh,
           Audit,
@@ -401,7 +418,7 @@ export function createApp(env: Record<string, string | undefined>) {
       });
       return output;
     });
-    await invalidate([...touched]);
+    if (op !== "bulk-preview") await invalidate([...touched]);
     res.json(result || { ok: true });
   });
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

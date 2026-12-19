@@ -81,8 +81,10 @@ for (const [width, height] of [
       await click("Lưu sự kiện");
       await expect(page.locator(".event-row")).toContainText("Học đàn");
       await page.locator(".event-row").first().click();
-      page.once("dialog", (d) => d.accept());
       await click("Xóa");
+      await click("Xem trước");
+      await page.getByText("Tôi xác nhận xóa toàn bộ lịch cá nhân").click();
+      await click("Xác nhận xóa");
       await expect(page.locator(".event-row")).toHaveCount(0);
       await click("Thêm sự kiện");
       await page.getByLabel("Tên sự kiện").fill("Học nhạc");

@@ -11,3 +11,11 @@ ICS hỗ trợ tệp đơn, theo user + hash UID. Từ chối chuỗi và múi g
 
 Giao dịch MongoDB bảo vệ các thay đổi nhiều collection. Một tiến trình API cho bản đầu. Khi mở rộng cần adapter Socket.IO, rate limit dùng chung và hàng đợi nhắc lịch.
 
+
+## Quản lý sự kiện cá nhân
+
+Trong Xem lịch, nút Chọn nhiều mở danh sách theo khung lịch hiện tại. Múi giờ Asia/Ho_Chi_Minh, tính đến hết ngày cuối, tối đa 366 ngày và 5.000 mục mỗi đợt. Mặc định chỉ gồm sự kiện nằm trọn trong khoảng. Khi chọn toàn bộ chuỗi hoặc từ một mốc trở đi, mỗi chuỗi được đếm thành một mục. Khôi phục đoạn từ một mốc trở đi tạo chuỗi riêng cho đoạn đó.
+
+Các thao tác ghi dùng POST theo quy ước của ứng dụng. Gửi bộ lọc và phạm vi tới /api/bulk-preview, sau đó gửi lại cùng dữ liệu và token tới /api/bulk-delete. Nếu xóa hết lịch, cần thêm confirmed=true. Khi nhận 409, xem trước lại. GET /api/events/trash trả về các mục chưa hết hạn. POST /api/bulk-restore và /api/bulk-permanent nhận mảng ids của các mục trong thùng rác.
+
+Giao dịch chuyển dữ liệu vào event_trash, lưu ngoại lệ cho từng lần lặp được xóa. Các truy vấn lịch, tìm giờ và nhắc việc vẫn đọc personal_events. MongoDB dọn bản ghi theo chỉ mục TTL trên expires. EVENT_TRASH_DAYS mặc định 30, cho phép 1–3650 ngày và áp dụng cho các lần xóa mới. Thời hạn cũ giữ nguyên. Ngoại lệ đã xóa vĩnh viễn vẫn cần thiết để lịch lặp không tự xuất hiện lại.

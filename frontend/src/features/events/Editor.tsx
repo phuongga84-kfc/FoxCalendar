@@ -1,3 +1,4 @@
+import { Manage } from "../calendar/Manage";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { lazy, Suspense, type ComponentProps } from "react";
@@ -36,6 +37,7 @@ export function Editor({
   duplicate: (item: Item) => void;
   close: () => void;
 }) {
+  const [deleting, remove] = useState(false);
   const e = item ?? slot.copy;
   const [scope, choose] = useState(
     item && item.repeat !== "none" ? "one" : "all",
@@ -144,6 +146,15 @@ export function Editor({
         )
       : write("events", data, close, preview);
   };
+  if (deleting && item)
+    return (
+      <Manage
+        pick={item}
+        initialScope={item.repeat === "none" ? "one" : scope}
+        initial={{ from: fmt(item.start), to: fmt(item.end - 1) }}
+        close={close}
+      />
+    );
   if (item?.activity && e)
     return (
       <Modal title={e.title} close={close}>
@@ -358,7 +369,7 @@ export function Editor({
             <Button
               type="button"
               className="danger"
-              onClick={() => confirm("Xóa trong phạm vi đã chọn?") && send()}
+              onClick={() => remove(true)}
             >
               Xóa
             </Button>

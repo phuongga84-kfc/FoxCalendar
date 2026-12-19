@@ -64,6 +64,23 @@ export const User = model(
     },
     ["user"],
   ),
+  Trash = model(
+    "event_trash",
+    {
+      user,
+      deletedBy: String,
+      deletedAt: Date,
+      deletionBatchId: String,
+      expires,
+      snapshot: Object,
+      exceptions: [Object],
+      originalId: String,
+      exceptionId: String,
+    },
+    [],
+    ["user deletedAt"],
+    true,
+  ),
   Event = model(
     "personal_events",
     {

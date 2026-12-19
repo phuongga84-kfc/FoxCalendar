@@ -1,3 +1,5 @@
+import { Manage } from "./Manage";
+import { ListChecks } from "lucide-react";
 import { Marker } from "../../components/motion";
 import { motion } from "motion/react";
 import { useState, useRef, useMemo } from "react";
@@ -102,6 +104,24 @@ export function Calendar({ login }: { login: () => void }) {
   const focus = events.filter((e) =>
     overlaps(e, { start: date, end: date + day }),
   );
+  const [manager, manage] = useState<Item | true>();
+  const hold = useRef<number>(0);
+  const stop = () => clearTimeout(hold.current);
+  const press = (e: React.TouchEvent) => {
+    stop();
+    const target = (e.target as HTMLElement).closest<HTMLElement>(
+      "[data-occur]",
+    );
+    if (!target || e.touches.length !== 1) return;
+    const hit = events.find(
+      (x) => x.id + "@" + x.start === target.dataset.occur,
+    );
+    if (hit)
+      hold.current = window.setTimeout(() => {
+        find(false);
+        manage(hit);
+      }, 520);
+  };
   const touch = useRef([0, 0]);
   const slide = (dir: number) => {
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -151,6 +171,11 @@ export function Calendar({ login }: { login: () => void }) {
     items.map((e) => (
       <button
         className="event-row"
+        data-occur={e.id + "@" + e.start}
+        onTouchStart={press}
+        onTouchMove={stop}
+        onTouchEnd={stop}
+        onTouchCancel={stop}
         key={e.id + e.start}
         onClick={() => {
           find(false);
@@ -214,6 +239,12 @@ export function Calendar({ login }: { login: () => void }) {
             ))}
           </div>
           {session && (
+            <Button aria-label="Chọn nhiều" onClick={() => manage(true)}>
+              <ListChecks />
+              <span className="hidden sm:inline">Chọn nhiều</span>
+            </Button>
+          )}
+          {session && (
             <Button aria-label="Tìm sự kiện" onClick={() => find(true)}>
               <Search />
             </Button>
@@ -228,219 +259,240 @@ export function Calendar({ login }: { login: () => void }) {
           </Button>
         </div>
       </div>
-      {schedule ? (
-        <>
-          {q.isError && <ErrorState retry={q.refetch} />}
-          <Suspense fallback={<Loading />}>
-            <Schedule
-              key={view}
-              selected={selected}
-              week={week}
-              events={events}
-              go={go}
-              moon={(d) => info(d).moon}
-              edit={open}
-              add={(start, allDay) => {
-                if (!session) return login();
-                setSlot({ start, allDay });
-                open(true);
+      {manager && (
+        <Manage
+          initial={range}
+          pick={manager === true ? undefined : manager}
+          close={() => manage(undefined)}
+        />
+      )}
+      <div
+        style={{ display: "contents" }}
+        onTouchStart={press}
+        onTouchMove={stop}
+        onTouchEnd={stop}
+        onTouchCancel={stop}
+      >
+        {schedule ? (
+          <>
+            {q.isError && <ErrorState retry={q.refetch} />}
+            <Suspense fallback={<Loading />}>
+              <Schedule
+                key={view}
+                selected={selected}
+                week={week}
+                events={events}
+                go={go}
+                moon={(d) => info(d).moon}
+                edit={open}
+                add={(start, allDay) => {
+                  if (!session) return login();
+                  setSlot({ start, allDay });
+                  open(true);
+                }}
+              />
+            </Suspense>
+          </>
+        ) : (
+          <div className="layout">
+            <section
+              className="card gridbox"
+              data-view={view}
+              onTouchStart={(e) => {
+                touch.current = [e.touches[0].clientX, e.touches[0].clientY];
               }}
-            />
-          </Suspense>
-        </>
-      ) : (
-        <div className="layout">
-          <section
-            className="card gridbox"
-            data-view={view}
-            onTouchStart={(e) => {
-              touch.current = [e.touches[0].clientX, e.touches[0].clientY];
-            }}
-            onTouchEnd={(e) => {
-              const x = e.changedTouches[0].clientX - touch.current[0],
-                y = e.changedTouches[0].clientY - touch.current[1];
-              if (!year && Math.abs(x) > 70 && Math.abs(x) > Math.abs(y) * 2)
-                move(x < 0 ? 1 : -1);
-            }}
-          >
-            <FullCalendar
-              ref={ref}
-              plugins={plugins}
-              initialDate={selected}
-              locale={vi}
-              timeZone="UTC"
-              now={() => fmt(Date.now(), "yyyy-MM-dd'T'HH:mm:ss") + "Z"}
-              firstDay={1}
-              initialView={view}
-              headerToolbar={false}
-              validRange={{ start: "1970-01-01", end: "2100-01-01" }}
-              height={year ? "auto" : "100%"}
-              fixedWeekCount={false}
-              moreLinkContent={(v) => "+" + v.num}
-              eventDidMount={(v) => {
-                v.el.title =
-                  v.event.title +
-                  " · " +
-                  fmt(v.event.extendedProps.item.start, "HH:mm");
-                v.el.setAttribute("aria-label", v.el.title);
+              onTouchEnd={(e) => {
+                const x = e.changedTouches[0].clientX - touch.current[0],
+                  y = e.changedTouches[0].clientY - touch.current[1];
+                if (!year && Math.abs(x) > 70 && Math.abs(x) > Math.abs(y) * 2)
+                  move(x < 0 ? 1 : -1);
               }}
-              dayMaxEvents={2}
-              eventTimeFormat={{
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: false,
-              }}
-              datesSet={(v) =>
-                bounds({
-                  from: asDate(v.start),
-                  to: asDate(new Date(+v.end - day)),
-                })
-              }
-              dayHeaderContent={(a) => (
-                <span>
-                  {["CN", "T2", "T3", "T4", "T5", "T6", "T7"][a.dow]}
-                  {view.startsWith("time") ? " " + a.date.getUTCDate() : ""}
-                </span>
-              )}
-              dayCellDidMount={({ el }) => {
-                const number = el.querySelector(".fc-daygrid-day-number");
-                if (number) {
-                  number.removeAttribute("aria-label");
-                  number.removeAttribute("title");
-                  el.removeAttribute("aria-labelledby");
+            >
+              <FullCalendar
+                ref={ref}
+                plugins={plugins}
+                initialDate={selected}
+                locale={vi}
+                timeZone="UTC"
+                now={() => fmt(Date.now(), "yyyy-MM-dd'T'HH:mm:ss") + "Z"}
+                firstDay={1}
+                initialView={view}
+                headerToolbar={false}
+                validRange={{ start: "1970-01-01", end: "2100-01-01" }}
+                height={year ? "auto" : "100%"}
+                fixedWeekCount={false}
+                moreLinkContent={(v) => "+" + v.num}
+                eventDidMount={(v) => {
+                  const x = v.event.extendedProps.item;
+                  v.el.dataset.occur = x.id + "@" + x.start;
+                  v.el.title =
+                    v.event.title +
+                    " · " +
+                    fmt(v.event.extendedProps.item.start, "HH:mm");
+                  v.el.setAttribute("aria-label", v.el.title);
+                }}
+                dayMaxEvents={2}
+                eventTimeFormat={{
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: false,
+                }}
+                datesSet={(v) =>
+                  bounds({
+                    from: asDate(v.start),
+                    to: asDate(new Date(+v.end - day)),
+                  })
                 }
-              }}
-              dayCellClassNames={(a) =>
-                asDate(a.date) === selected ? ["selected"] : []
-              }
-              dayCellContent={(a) => {
-                const d = asDate(a.date),
-                  v = info(d);
-                return (
-                  <button
-                    tabIndex={0}
-                    aria-description={
-                      fmt(at(d), "dd/MM/yyyy") +
-                      " · Âm lịch " +
-                      v.moon +
-                      " " +
-                      v.holidays.join(", ")
-                    }
-                    aria-pressed={d === selected}
-                    title={v.holidays.join(", ") || "Âm lịch " + v.moon}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      go(d);
-                    }}
-                    className="daynum"
-                  >
-                    {d === selected && !year && <Marker id="chosenDay" />}
-                    <strong>{Number(d.slice(-2))}</strong>{" "}
-                    {!year && (
-                      <small>
-                        {v.moon.startsWith("1/") || d.endsWith("01")
-                          ? v.moon
-                          : v.moon.split("/")[0]}
-                      </small>
-                    )}{" "}
-                    {!year && v.holidays.length > 0 && (
-                      <em title={v.holidays.join(", ")}>{v.holidays[0]}</em>
-                    )}
-                  </button>
-                );
-              }}
-              dateClick={(a) => go(a.dateStr.slice(0, 10))}
-              events={events.map((e) => ({
-                title: e.title,
-                start: fmt(e.start, "yyyy-MM-dd'T'HH:mm"),
-                end: fmt(e.end, "yyyy-MM-dd'T'HH:mm"),
-                allDay: e.allDay,
-                color: e.color,
-                display: "block",
-                extendedProps: { item: e },
-              }))}
-              eventClick={(a) => open(a.event.extendedProps.item)}
-            />
-          </section>
-          <aside>
-            <section className="card agenda">
-              <motion.div
-                key={selected}
-                initial={{ opacity: 0.65 }}
-                animate={{ opacity: 1 }}
-                className="scene"
-              >
-                <div className="line">
-                  <Sun size={17} />
-                  {
-                    [
-                      "Chủ nhật",
-                      "Thứ hai",
-                      "Thứ ba",
-                      "Thứ tư",
-                      "Thứ năm",
-                      "Thứ sáu",
-                      "Thứ bảy",
-                    ][new Date(date + 7 * 3600000).getUTCDay()]
+                dayHeaderContent={(a) => (
+                  <span>
+                    {["CN", "T2", "T3", "T4", "T5", "T6", "T7"][a.dow]}
+                    {view.startsWith("time") ? " " + a.date.getUTCDate() : ""}
+                  </span>
+                )}
+                dayCellDidMount={({ el }) => {
+                  const number = el.querySelector(".fc-daygrid-day-number");
+                  if (number) {
+                    number.removeAttribute("aria-label");
+                    number.removeAttribute("title");
+                    el.removeAttribute("aria-labelledby");
                   }
-                </div>
-                <strong>{selected.slice(-2)}</strong>
-                <span> tháng {Number(selected.slice(5, 7))}</span>
-                <p>
-                  Âm lịch {lunar.moon} · {lunar.year}
-                </p>
-              </motion.div>
-              <div key={"agenda" + selected} className="pad dayagenda">
-                <div className="line justify-between">
-                  <h2>Lịch trong ngày</h2>
-                  <button aria-label="Thêm sự kiện" onClick={add}>
-                    <Plus />
-                  </button>
-                </div>
-                {lunar.holidays.map((h) => (
-                  <p key={h} className="holiday">
-                    {h}
+                }}
+                dayCellClassNames={(a) =>
+                  asDate(a.date) === selected ? ["selected"] : []
+                }
+                dayCellContent={(a) => {
+                  const d = asDate(a.date),
+                    v = info(d);
+                  return (
+                    <button
+                      tabIndex={0}
+                      aria-description={
+                        fmt(at(d), "dd/MM/yyyy") +
+                        " · Âm lịch " +
+                        v.moon +
+                        " " +
+                        v.holidays.join(", ")
+                      }
+                      aria-pressed={d === selected}
+                      title={v.holidays.join(", ") || "Âm lịch " + v.moon}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        go(d);
+                      }}
+                      className="daynum"
+                    >
+                      {d === selected && !year && <Marker id="chosenDay" />}
+                      <strong>{Number(d.slice(-2))}</strong>{" "}
+                      {!year && (
+                        <small>
+                          {v.moon.startsWith("1/") || d.endsWith("01")
+                            ? v.moon
+                            : v.moon.split("/")[0]}
+                        </small>
+                      )}{" "}
+                      {!year && v.holidays.length > 0 && (
+                        <em title={v.holidays.join(", ")}>{v.holidays[0]}</em>
+                      )}
+                    </button>
+                  );
+                }}
+                dateClick={(a) => go(a.dateStr.slice(0, 10))}
+                events={events.map((e) => ({
+                  title: e.title,
+                  start: fmt(e.start, "yyyy-MM-dd'T'HH:mm"),
+                  end: fmt(e.end, "yyyy-MM-dd'T'HH:mm"),
+                  allDay: e.allDay,
+                  color: e.color,
+                  display: "block",
+                  extendedProps: { item: e },
+                }))}
+                eventClick={(a) => open(a.event.extendedProps.item)}
+              />
+            </section>
+            <aside>
+              <section className="card agenda">
+                <motion.div
+                  key={selected}
+                  initial={{ opacity: 0.65 }}
+                  animate={{ opacity: 1 }}
+                  className="scene"
+                >
+                  <div className="line">
+                    <Sun size={17} />
+                    {
+                      [
+                        "Chủ nhật",
+                        "Thứ hai",
+                        "Thứ ba",
+                        "Thứ tư",
+                        "Thứ năm",
+                        "Thứ sáu",
+                        "Thứ bảy",
+                      ][new Date(date + 7 * 3600000).getUTCDay()]
+                    }
+                  </div>
+                  <strong>{selected.slice(-2)}</strong>
+                  <span> tháng {Number(selected.slice(5, 7))}</span>
+                  <p>
+                    Âm lịch {lunar.moon} · {lunar.year}
                   </p>
-                ))}
-                {q.isLoading ? (
-                  <Loading />
-                ) : q.isError ? (
-                  <ErrorState retry={q.refetch} />
-                ) : focus.length ? (
-                  list(focus)
-                ) : (
-                  <div className="empty">
-                    <CalendarPlus />
-                    <b>{session ? "Chưa có sự kiện" : "Lịch cá nhân"}</b>
-                    <p>
-                      {session
-                        ? "Thêm sự kiện đầu tiên trong ngày."
-                        : "Đăng nhập để lưu sự kiện và nhận lời nhắc."}
-                    </p>
-                    <button className="link" onClick={add}>
-                      {session ? "+ Tạo sự kiện" : "Đăng nhập"}
+                </motion.div>
+                <div key={"agenda" + selected} className="pad dayagenda">
+                  <div className="line justify-between">
+                    <h2>Lịch trong ngày</h2>
+                    <button aria-label="Thêm sự kiện" onClick={add}>
+                      <Plus />
                     </button>
                   </div>
-                )}
-              </div>
-            </section>
-            <section className="card pad">
-              <h2>
-                <Flag /> Ngày lễ sắp tới
-              </h2>
-              {upcoming.map((x) => (
-                <button className="festival" key={x.d} onClick={() => go(x.d)}>
-                  <b>
-                    {x.d.slice(-2)}
-                    <small>Thg {Number(x.d.slice(5, 7))}</small>
-                  </b>
-                  <span>{x.name}</span>
-                </button>
-              ))}
-            </section>
-          </aside>
-        </div>
-      )}
+                  {lunar.holidays.map((h) => (
+                    <p key={h} className="holiday">
+                      {h}
+                    </p>
+                  ))}
+                  {q.isLoading ? (
+                    <Loading />
+                  ) : q.isError ? (
+                    <ErrorState retry={q.refetch} />
+                  ) : focus.length ? (
+                    list(focus)
+                  ) : (
+                    <div className="empty">
+                      <CalendarPlus />
+                      <b>{session ? "Chưa có sự kiện" : "Lịch cá nhân"}</b>
+                      <p>
+                        {session
+                          ? "Thêm sự kiện đầu tiên trong ngày."
+                          : "Đăng nhập để lưu sự kiện và nhận lời nhắc."}
+                      </p>
+                      <button className="link" onClick={add}>
+                        {session ? "+ Tạo sự kiện" : "Đăng nhập"}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </section>
+              <section className="card pad">
+                <h2>
+                  <Flag /> Ngày lễ sắp tới
+                </h2>
+                {upcoming.map((x) => (
+                  <button
+                    className="festival"
+                    key={x.d}
+                    onClick={() => go(x.d)}
+                  >
+                    <b>
+                      {x.d.slice(-2)}
+                      <small>Thg {Number(x.d.slice(5, 7))}</small>
+                    </b>
+                    <span>{x.name}</span>
+                  </button>
+                ))}
+              </section>
+            </aside>
+          </div>
+        )}
+      </div>
       {jump && (
         <Modal title="Đến ngày" close={() => show(false)}>
           <form

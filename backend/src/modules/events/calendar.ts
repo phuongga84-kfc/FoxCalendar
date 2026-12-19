@@ -58,6 +58,10 @@ export async function modify(user: string, body: unknown) {
   const doc = await Event.findOne({ _id: id, user });
   check(doc && !doc.activity, 403, "Không thể sửa sự kiện này");
   check(doc.version === version, 409, "Lịch đã thay đổi, hãy tải lại");
+  if (!data) {
+    const { legacyRemove } = await import("./manage.js");
+    return legacyRemove(user, doc, scope, start);
+  }
   const old = item(doc),
     q = { _id: id, user, version };
   if (
@@ -65,21 +69,16 @@ export async function modify(user: string, body: unknown) {
     old.repeat === "none" ||
     (scope === "future" && start === old.start)
   ) {
-    if (!data) {
-      await Event.deleteOne(q);
+    await Event.updateOne(q, {
+      $set: { ...stored(data), version: version + 1 },
+      $unset: Object.fromEntries(
+        (["count", "until", "reminder"] as const)
+          .filter((k) => data[k] === undefined)
+          .map((k) => [k, 1]),
+      ),
+    });
+    if (data.start !== old.start || old.repeat !== data.repeat)
       await Exception.deleteMany({ event: id });
-    } else {
-      await Event.updateOne(q, {
-        $set: { ...stored(data), version: version + 1 },
-        $unset: Object.fromEntries(
-          (["count", "until", "reminder"] as const)
-            .filter((k) => data[k] === undefined)
-            .map((k) => [k, 1]),
-        ),
-      });
-      if (data.start !== old.start || old.repeat !== data.repeat)
-        await Exception.deleteMany({ event: id });
-    }
     await changed(user);
     return;
   }
