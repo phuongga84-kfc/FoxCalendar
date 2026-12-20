@@ -6,7 +6,7 @@ test("Hai tài khoản · giữ ô đang mở, cuộn và đồng bộ lại", a
   request,
   baseURL,
 }) => {
-  if (baseURL !== "http://localhost:5185") throw Error("Test server required");
+  if (baseURL !== "http://localhost:5185" && baseURL !== "http://localhost:5186") throw Error("Test server required");
   const post = async (path: string, data: object, token = "") => {
     const r = await request.post("/api/" + path, {
       data,

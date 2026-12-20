@@ -62,6 +62,7 @@ for (const width of [1440, 375])
     expect(errors).toEqual([]);
     await click("Chọn nhiều");
     await click("Chọn tất cả");
+    await expect(list).toBeChecked();
     await click("Xem trước");
     await page.getByText("Tôi xác nhận xóa toàn bộ lịch cá nhân").click();
     await page.route(

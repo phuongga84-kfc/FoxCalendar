@@ -11,7 +11,7 @@ import {
 } from "../../services/api";
 import { Button, Modal, Loading, ErrorState } from "../../components/ui";
 import { types } from "../../../../packages/shared-types/index";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 const WeatherSettings = lazy(() =>
   import("../weather/Weather").then((m) => ({ default: m.WeatherSettings })),
 );
@@ -22,6 +22,8 @@ export function Account({
   close: () => void;
   inbox: boolean;
 }) {
+  const [erasing, setErasing] = useState(false);
+  const [pending, setPending] = useState(false);
   const q = useQuery({ queryKey: ["inbox"], queryFn: () => api("inbox") }),
     p = q.data,
     user = useSession((s) => s.session!.user);
@@ -87,24 +89,52 @@ export function Account({
                 }
               </label>
             ))}
-            {p.key && "PushManager" in window && (
-              <Button
-                onClick={async () => {
-                  try {
-                    const reg = await navigator.serviceWorker.ready;
-                    const sub = await reg.pushManager.subscribe({
-                      userVisibleOnly: true,
-                      applicationServerKey: p.key,
-                    });
-                    await write("settings", { ...p, push: sub.toJSON() });
-                  } catch {
-                    toast.error("Chưa bật được thông báo trình duyệt");
-                  }
-                }}
-              >
-                Bật Web Push
-              </Button>
-            )}
+            {p.key &&
+              "PushManager" in window &&
+              "serviceWorker" in navigator && (
+                <Button
+                  onClick={async () => {
+                    try {
+                      if (
+                        !p.pushEnabled &&
+                        (await Notification.requestPermission()) !== "granted"
+                      ) {
+                        toast.error("Hãy cho phép thông báo trong trình duyệt");
+                        return;
+                      }
+                      const reg = await navigator.serviceWorker.ready;
+                      const previous = await reg.pushManager.getSubscription();
+                      if (p.pushEnabled) {
+                        await api("settings", {
+                          disabled: p.disabled,
+                          muted: p.muted,
+                          push: null,
+                        });
+                        await previous?.unsubscribe();
+                        await q.refetch();
+                        toast.success("Đã tắt Web Push");
+                        return;
+                      }
+                      if (previous) await previous.unsubscribe();
+                      const sub = await reg.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: p.key,
+                      });
+                      await api("settings", {
+                        disabled: p.disabled,
+                        muted: p.muted,
+                        push: sub.toJSON(),
+                      });
+                      await q.refetch();
+                      toast.success("Đã bật Web Push");
+                    } catch {
+                      toast.error("Chưa bật được thông báo trình duyệt");
+                    }
+                  }}
+                >
+                  {p.pushEnabled ? "Tắt Web Push" : "Bật Web Push"}
+                </Button>
+              )}
           </details>
           <details>
             <summary>Lịch ICS</summary>
@@ -164,17 +194,50 @@ export function Account({
           >
             <LogOut /> Đăng xuất
           </Button>
-          <Button
-            className="danger"
-            onClick={() => {
-              const password = prompt(
-                "Xóa vĩnh viễn tài khoản và lịch cá nhân. Nhập mật khẩu để xác nhận.",
-              );
-              if (password) write("erase", { password }, leave);
-            }}
-          >
-            Xóa tài khoản
-          </Button>
+          {erasing ? (
+            <form
+              onSubmit={async (event) => {
+                event.preventDefault();
+                if (pending) return;
+                const password = new FormData(event.currentTarget).get(
+                  "password",
+                );
+                setPending(true);
+                try {
+                  await api("erase", { password });
+                  leave();
+                } catch (error) {
+                  toast.error((error as Error).message);
+                  setPending(false);
+                }
+              }}
+            >
+              <p>Tài khoản và lịch cá nhân sẽ bị xóa vĩnh viễn.</p>
+              <label>
+                Mật khẩu hiện tại
+                <input
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                />
+              </label>
+              <Button
+                type="button"
+                disabled={pending}
+                onClick={() => setErasing(false)}
+              >
+                Hủy
+              </Button>
+              <Button className="danger" type="submit" busy={pending}>
+                Xác nhận xóa vĩnh viễn
+              </Button>
+            </form>
+          ) : (
+            <Button className="danger" onClick={() => setErasing(true)}>
+              Xóa tài khoản
+            </Button>
+          )}
         </>
       )}
     </Modal>

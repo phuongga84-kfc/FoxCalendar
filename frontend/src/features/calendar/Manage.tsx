@@ -291,6 +291,7 @@ export function Manage({
             <>
               <button
                 className="link"
+                disabled={query.isFetching || query.isError || !rows.length}
                 onClick={() => select(new Set(rows.map(key)))}
               >
                 Chọn tất cả

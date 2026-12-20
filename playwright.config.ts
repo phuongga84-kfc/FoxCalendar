@@ -7,7 +7,7 @@ export default defineConfig({
   use: {
     actionTimeout: 6000,
     baseURL,
-    channel: "chrome",
+    channel: process.env.FOX_BROWSER_CHANNEL || "chrome",
     timezoneId: "America/New_York",
   },
   webServer: [

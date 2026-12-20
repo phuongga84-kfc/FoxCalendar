@@ -22,6 +22,22 @@ async function register(page: Page) {
   return { email, password };
 }
 
+test("xóa tài khoản cần xác nhận bằng mật khẩu", async ({ page }) => {
+  const { password } = await register(page);
+  await page.getByRole("button", { name: "Tài khoản", exact: true }).click();
+  await page.getByRole("button", { name: "Xóa tài khoản" }).click();
+  await page.getByRole("button", { name: "Hủy", exact: true }).click();
+  await expect(page.getByLabel("Mật khẩu hiện tại")).toHaveCount(0);
+  await page.getByRole("button", { name: "Xóa tài khoản" }).click();
+  await page.getByLabel("Mật khẩu hiện tại").fill(password);
+  await page.getByRole("button", { name: "Xác nhận xóa vĩnh viễn" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Đăng nhập" }).first(),
+  ).toBeVisible();
+});
+
 test("khôi phục bằng cookie khi thiếu dấu phiên, đăng xuất không tự đăng nhập lại", async ({
   page,
 }) => {
